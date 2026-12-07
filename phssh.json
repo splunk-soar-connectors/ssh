@@ -20,7 +20,7 @@
     "product_version_regex": ".*",
     "min_phantom_version": "6.2.0",
     "fips_compliant": true,
-    "python_version": "3.9, 3.13",
+    "python_version": "3.13, 3.15",
     "latest_tested_versions": [
         "CentOS Linux 7 (Core)"
     ],
@@ -28,53 +28,63 @@
     "configuration": {
         "username": {
             "data_type": "string",
+            "category": "connectivity",
             "order": 0,
             "description": "Username",
             "required": true
         },
         "root": {
             "data_type": "boolean",
+            "category": "connectivity",
             "order": 1,
             "description": "User is root"
         },
         "password": {
             "data_type": "password",
+            "category": "connectivity",
             "order": 2,
             "description": "Password for SSH authentication (required unless rsa_key_file is configured)"
         },
         "rsa_key_file": {
             "data_type": "string",
+            "category": "connectivity",
             "order": 3,
             "description": "RSA key file for SSH authentication (required unless password is configured)"
         },
         "ip_hostname": {
             "data_type": "string",
+            "category": "connectivity",
             "order": 4,
             "description": "Device IP/Hostname (for test connectivity only)"
         },
         "timeout": {
             "data_type": "numeric",
+            "category": "connectivity",
             "order": 5,
             "description": "Seconds before timeout (will be applicable for all actions)",
             "default": 120
         },
         "pseudo_terminal": {
             "data_type": "boolean",
+            "category": "connectivity",
             "order": 6,
             "description": "Enable pseudo-terminal when running sudo commands"
         },
         "disable_sha2": {
             "data_type": "boolean",
+            "category": "connectivity",
             "order": 7,
             "description": "Disable SHA2 Algorithms (For Older SSH instances)"
         },
         "powerbroker": {
             "data_type": "boolean",
+            "category": "connectivity",
             "order": 8,
             "description": "Enable support for PowerBroker (pbrun) root delegation"
         },
         "ssh_host_key": {
             "data_type": "string",
+            "category": "connectivity",
             "order": 9,
             "required": false,
             "description": "Expected SSH server public host key in OpenSSH format (optional; actions can override)"
@@ -1728,67 +1738,6 @@
                     ]
                 },
                 {
-                    "data_path": "action_result.data.*.*.Avail",
-                    "data_type": "string",
-                    "column_name": "Avail",
-                    "column_order": 4,
-                    "example_values": [
-                        "43G"
-                    ]
-                },
-                {
-                    "data_path": "action_result.data.*.*.Filesystem",
-                    "data_type": "string",
-                    "column_name": "Filesystem",
-                    "column_order": 1,
-                    "example_values": [
-                        "/dev/mapper/centos-root"
-                    ]
-                },
-                {
-                    "data_path": "action_result.data.*.*.Mounted on",
-                    "data_type": "string",
-                    "column_name": "Mount Point",
-                    "column_order": 0,
-                    "example_values": [
-                        "/"
-                    ]
-                },
-                {
-                    "data_path": "action_result.data.*.*.Size",
-                    "data_type": "string",
-                    "column_name": "Size",
-                    "column_order": 5,
-                    "example_values": [
-                        "50G"
-                    ]
-                },
-                {
-                    "data_path": "action_result.data.*.*.Use%",
-                    "data_type": "string",
-                    "column_name": "Use%",
-                    "column_order": 2,
-                    "example_values": [
-                        "15"
-                    ]
-                },
-                {
-                    "data_path": "action_result.data.*.*.Used",
-                    "data_type": "string",
-                    "column_name": "Used",
-                    "column_order": 3,
-                    "example_values": [
-                        "7.2G"
-                    ]
-                },
-                {
-                    "data_path": "action_result.data.*.*.raw",
-                    "data_type": "string",
-                    "example_values": [
-                        "/dev/mapper/centos-root     50G  7.2G   43G  15 /"
-                    ]
-                },
-                {
                     "data_path": "action_result.summary.exit_status",
                     "data_type": "numeric",
                     "example_values": [
@@ -1876,76 +1825,6 @@
                     ],
                     "example_values": [
                         "192.168.0.1"
-                    ]
-                },
-                {
-                    "data_path": "action_result.data.*.*.Available",
-                    "data_type": "string",
-                    "column_name": "Available",
-                    "column_order": 2,
-                    "example_values": [
-                        "3.1G"
-                    ]
-                },
-                {
-                    "data_path": "action_result.data.*.*.Buff/Cache",
-                    "data_type": "string",
-                    "column_name": "Buff/Cache",
-                    "column_order": 5,
-                    "example_values": [
-                        "2.7G"
-                    ]
-                },
-                {
-                    "data_path": "action_result.data.*.*.Free",
-                    "data_type": "string",
-                    "column_name": "Free",
-                    "column_order": 4,
-                    "example_values": [
-                        "1.1G"
-                    ]
-                },
-                {
-                    "data_path": "action_result.data.*.*.Shared",
-                    "data_type": "string",
-                    "column_name": "Shared",
-                    "column_order": 6,
-                    "example_values": [
-                        "306M"
-                    ]
-                },
-                {
-                    "data_path": "action_result.data.*.*.Total",
-                    "data_type": "string",
-                    "column_name": "Total",
-                    "column_order": 7,
-                    "example_values": [
-                        "5.7G"
-                    ]
-                },
-                {
-                    "data_path": "action_result.data.*.*.Type",
-                    "data_type": "string",
-                    "column_name": "Type",
-                    "column_order": 0,
-                    "example_values": [
-                        "Mem:"
-                    ]
-                },
-                {
-                    "data_path": "action_result.data.*.*.Used",
-                    "data_type": "string",
-                    "column_name": "Used",
-                    "column_order": 3,
-                    "example_values": [
-                        "1.9G"
-                    ]
-                },
-                {
-                    "data_path": "action_result.data.*.*.raw",
-                    "data_type": "string",
-                    "example_values": [
-                        "Mem:           5.7G        1.9G        1.1G        306M        2.7G        3.1G"
                     ]
                 },
                 {
