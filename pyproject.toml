@@ -10,7 +10,6 @@ authors = [
 dependencies = [
     "beautifulsoup4==4.15.0",
     "cryptography==51.0.1",
-    "simplejson==4.3.0",
     "splunk-soar-sdk==9.0.1",
 ]
 
