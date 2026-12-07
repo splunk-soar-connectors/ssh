@@ -135,8 +135,8 @@ VARIABLE | REQUIRED | TYPE | DESCRIPTION
 -------- | -------- | ---- | -----------
 **username** | required | string | Username |
 **root** | optional | boolean | User is root |
-**password** | optional | password | Password |
-**rsa_key_file** | optional | string | RSA Key file |
+**password** | optional | password | Password for SSH authentication (required unless rsa_key_file is configured) |
+**rsa_key_file** | optional | string | RSA key file for SSH authentication (required unless password is configured) |
 **ip_hostname** | optional | string | Device IP/Hostname (for test connectivity only) |
 **timeout** | optional | numeric | Seconds before timeout (will be applicable for all actions) |
 **pseudo_terminal** | optional | boolean | Enable pseudo-terminal when running sudo commands |
@@ -191,8 +191,8 @@ Please provide a value for the 'timeout' parameter when executing continuous com
 PARAMETER | REQUIRED | DESCRIPTION | TYPE | CONTAINS
 --------- | -------- | ----------- | ---- | --------
 **ip_hostname** | required | Hostname/IP to execute command on | string | `ip` `host name` |
-**command** | optional | Command to be executed on endpoint | string | |
-**script_file** | optional | Vault ID of a shell script attached to the current container | string | `vault id` |
+**command** | optional | Command to be executed on endpoint; required when script_file is not provided. If both are provided, script_file is used. | string | |
+**script_file** | optional | Vault ID of a shell script attached to the current container; when provided, it is used instead of command. | string | `vault id` |
 **timeout** | optional | Seconds before timeout. If an invalid value or 0 is entered, the timeout specified in the asset configuration will be used (default: 0) | numeric | |
 **ssh_host_key** | optional | Expected SSH server public host key in OpenSSH format; overrides the asset value when supplied | string | |
 
@@ -619,8 +619,6 @@ DATA PATH | TYPE | CONTAINS | EXAMPLE VALUES
 action_result.status | string | | success failed |
 action_result.parameter.file_path | string | `file path` | /home/USER/file.tgz |
 action_result.parameter.ip_hostname | string | `ip` `host name` | 192.168.0.1 |
-action_result.data | string | | |
-action_result.summary.exit_status | numeric | | 0 |
 action_result.summary.name | string | | file.tgz |
 action_result.summary.size | numeric | | 412 |
 action_result.summary.vault_id | string | `vault id` | dc871f816c4d179f3a3cea24b4bc81a67562c |
@@ -655,9 +653,8 @@ action_result.status | string | | success failed |
 action_result.parameter.file_destination | string | `file path` | /home/USER/ |
 action_result.parameter.ip_hostname | string | `ip` `host name` | 192.168.0.1 |
 action_result.parameter.vault_id | string | `vault id` | dc871f816c4d179f3a3cea24b4bc81a67562c |
-action_result.data | string | | |
 action_result.summary.file_sent | string | `file path` | /home/USER/file.tgz |
-action_result.message | string | | File sent: /home/USER/file.tgz |
+action_result.message | string | | |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 action_result.parameter.ssh_host_key | string | | |

@@ -40,12 +40,12 @@
         "password": {
             "data_type": "password",
             "order": 2,
-            "description": "Password"
+            "description": "Password for SSH authentication (required unless rsa_key_file is configured)"
         },
         "rsa_key_file": {
             "data_type": "string",
             "order": 3,
-            "description": "RSA Key file"
+            "description": "RSA key file for SSH authentication (required unless password is configured)"
         },
         "ip_hostname": {
             "data_type": "string",
@@ -117,12 +117,12 @@
                 "command": {
                     "data_type": "string",
                     "order": 1,
-                    "description": "Command to be executed on endpoint"
+                    "description": "Command to be executed on endpoint; required when script_file is not provided. If both are provided, script_file is used."
                 },
                 "script_file": {
                     "data_type": "string",
                     "order": 2,
-                    "description": "Vault ID of a shell script attached to the current container",
+                    "description": "Vault ID of a shell script attached to the current container; when provided, it is used instead of command.",
                     "contains": [
                         "vault id"
                     ]
@@ -547,7 +547,7 @@
                     "primary": true
                 },
                 "remote_ip": {
-                    "description": "Remote IP to block",
+                    "description": "Remote IP to block; required when remote_port is not provided",
                     "data_type": "string",
                     "order": 1,
                     "contains": [
@@ -557,7 +557,7 @@
                     "primary": true
                 },
                 "remote_port": {
-                    "description": "Remote port to block",
+                    "description": "Remote port to block; required when remote_ip is not provided",
                     "order": 2,
                     "data_type": "numeric",
                     "contains": [
@@ -2058,17 +2058,6 @@
                     ]
                 },
                 {
-                    "data_path": "action_result.data",
-                    "data_type": "string"
-                },
-                {
-                    "data_path": "action_result.summary.exit_status",
-                    "data_type": "numeric",
-                    "example_values": [
-                        0
-                    ]
-                },
-                {
                     "data_path": "action_result.summary.name",
                     "data_type": "string",
                     "example_values": [
@@ -2219,10 +2208,6 @@
                     ]
                 },
                 {
-                    "data_path": "action_result.data",
-                    "data_type": "string"
-                },
-                {
                     "data_path": "action_result.summary.file_sent",
                     "data_type": "string",
                     "column_order": 1,
@@ -2238,10 +2223,7 @@
                     "data_path": "action_result.message",
                     "data_type": "string",
                     "column_order": 2,
-                    "column_name": "Result Message",
-                    "example_values": [
-                        "File sent: /home/USER/file.tgz"
-                    ]
+                    "column_name": "Result Message"
                 },
                 {
                     "data_path": "summary.total_objects",
