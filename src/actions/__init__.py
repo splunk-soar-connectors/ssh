@@ -1,0 +1,137 @@
+# Copyright (c) 2026 Splunk Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+from soar_sdk.app import App
+
+from .execute_command import ssh_execute_command
+from .list_conn import ssh_list_conn
+from .block_ip import ssh_block_ip
+from .list_fw_rules import ssh_list_fw_rules
+from .delete_fw_rule import ssh_delete_fw_rule
+from .reboot_server import ssh_reboot_server
+from .shutdown_server import ssh_shutdown_server
+from .kill_process import ssh_kill_process
+from .logout_user import ssh_logout_user
+from .list_processes import ssh_list_processes
+from .get_disk_usage import get_disk_usage
+from .get_memory_usage import get_memory_usage
+from .get_file import ssh_get_file
+from .put_file import ssh_put_file
+
+
+def register_actions(app: App) -> App:
+    app.register_action(
+        action=ssh_execute_command,
+        description='Executes a program on the remote machine',
+        action_type='generic',
+        read_only=False,
+        verbose="Please provide a value for the 'timeout' parameter when executing continuous commands such as 'ping' so that the action does not keep running indefinitely.",
+    )
+
+    app.register_action(
+        action=ssh_list_conn,
+        description='Lists all the network connections. Requires root privileges. Requires netstat to be installed',
+        action_type='investigate',
+        verbose='Executes the following command<br><code>sudo -S netstat -etnp</code><br>On OS X the following command is executed instead<br><code>sudo -S  lsof -nP -i</code><br>Note that the name of the command in the output is limited to 9 characters.',
+    )
+
+    app.register_action(
+        action=ssh_block_ip,
+        description='Add an iptables rule to the Linux server. Requires root privileges. Not supported on OS X',
+        action_type='contain',
+        read_only=False,
+        verbose='Need to specify either an IP or a port to block.<br>Executes the following command<br><code>sudo -S iptables -I &lt;DIRECTION&gt; -p &lt;PROTOCOL&gt; &lt;IP&gt; &lt;PORT&gt; -j DROP -m &lt;COMMENT&gt;</code><br>where the IP and PORT fields will block either source or destination based on the DIRECTION.<br>Only iptables is supported.',
+    )
+
+    app.register_action(
+        action=ssh_list_fw_rules,
+        description='Lists the rules in iptables. Requires root privileges. Not supported on OS X',
+        action_type='investigate',
+        verbose='Executes the following command<br><code>sudo -S iptables -L &lt;CHAIN&gt; --line-numbers -n</code><br>Only iptables is supported.',
+    )
+
+    app.register_action(
+        action=ssh_delete_fw_rule,
+        description='Delete a firewall rule. Requires root privileges. Not supported on OS X',
+        action_type='correct',
+        read_only=False,
+        verbose='Executes the following command<br><code>sudo -S iptables -D &lt;CHAIN&gt; &lt;NUMBER&gt;</code><br>Only iptables is supported.',
+    )
+
+    app.register_action(
+        action=ssh_reboot_server,
+        description='Reboot the endpoint (Requires root privileges)',
+        action_type='contain',
+        read_only=False,
+        verbose='Executes the following command<br><code>sudo -S shutdown -r now</code>',
+    )
+
+    app.register_action(
+        action=ssh_shutdown_server,
+        description='Shutdown the endpoint(Requires root privileges)',
+        action_type='contain',
+        read_only=False,
+        verbose='Executes the following command<br><code>sudo -S shutdown -h now</code>',
+    )
+
+    app.register_action(
+        action=ssh_kill_process,
+        description='Terminate a process (Requires root privileges)',
+        action_type='contain',
+        read_only=False,
+        verbose='Executes the following command<br><code>sudo -S kill -SIGKILL &lt;PID&gt;</code>',
+    )
+
+    app.register_action(
+        action=ssh_logout_user,
+        description='Logout a user on endpoint (Requires root privileges)',
+        action_type='contain',
+        read_only=False,
+        verbose='Executes the following command<br><code>sudo -S pkill -SIGKILL &lt;USER_NAME&gt;</code><br>This will terminate any sessions with this user as well as any other processes which they are running. Be careful when running this with certain users (i.e. root).',
+    )
+
+    app.register_action(
+        action=ssh_list_processes,
+        description='List processes on endpoint',
+        action_type='investigate',
+        verbose='Executes the following command<br><code>ps c -Ao user,uid,pid,ppid,stime,command</code>',
+    )
+
+    app.register_action(
+        action=get_disk_usage,
+        description='Retrieve disk usage from endpoint',
+        action_type='investigate',
+    )
+
+    app.register_action(
+        action=get_memory_usage,
+        description='Retrieve memory usage from endpoint',
+        action_type='investigate',
+    )
+
+    app.register_action(
+        action=ssh_get_file,
+        description='Retrieve a file from the endpoint and save it to the vault',
+        action_type='investigate',
+        verbose='The file path needs to be an absolute path. For example, <b>/home/USER/file.tgz</b> instead of <b>~/file.tgz</b>.',
+    )
+
+    app.register_action(
+        action=ssh_put_file,
+        description='Put a file from the vault to another location',
+        action_type='generic',
+        read_only=False,
+        verbose='The file path needs to be an absolute path. For example, <b>/home/USER/</b> instead of <b>~/USER</b>.',
+    )
+    return app

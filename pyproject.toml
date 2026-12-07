@@ -10,6 +10,7 @@ authors = [
 dependencies = [
     "beautifulsoup4==4.15.0",
     "cryptography==51.0.1",
+    "paramiko",
     "splunk-soar-sdk==9.0.1",
 ]
 
@@ -31,6 +32,9 @@ dev = [
 
 [[tool.uv.index]]
 url = "https://pypi.python.org/simple"
+
+[tool.uv.sources]
+paramiko = { git = "https://github.com/phantomcyber/paramiko.git", rev = "3.5.0-fips" }
 
 [tool.uv]
 environments = [
