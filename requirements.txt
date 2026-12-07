@@ -1,4 +1,0 @@
-beautifulsoup4==4.15.0
-cryptography==51.0.1
-git+https://github.com/phantomcyber/paramiko.git@3.5.0-fips #paramiko=3.5.0
-simplejson==4.3.0
