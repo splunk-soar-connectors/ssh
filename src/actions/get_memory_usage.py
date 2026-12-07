@@ -16,7 +16,7 @@ from ..asset import Asset
 from ..client import SSHFailure, connected_client, run_command
 from ._io_utils import _parse_generic
 from soar_sdk.abstract import SOARClient
-from soar_sdk.action_results import ActionResult
+from soar_sdk.action_results import ActionResult, PermissiveActionOutput
 from soar_sdk.params import Param
 from soar_sdk.params import Params
 
@@ -31,9 +31,14 @@ class GetMemoryUsageParams(Params):
         description="Expected SSH server public host key in OpenSSH format; overrides the asset value when supplied"
     )
 
+
+class GetMemoryUsageOutput(PermissiveActionOutput):
+    """Keep the legacy nested row output while leaving its schema undeclared."""
+
+
 def get_memory_usage(
     params: GetMemoryUsageParams, soar: SOARClient, asset: Asset
-) -> ActionResult:
+) -> GetMemoryUsageOutput:
     param = params.model_dump()
     password = None if asset.root or asset.rsa_key_file else asset.password
     try:

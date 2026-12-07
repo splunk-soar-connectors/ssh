@@ -16,7 +16,7 @@ from ..asset import Asset
 from ..client import SSHFailure
 from ..client import connected_client
 from soar_sdk.abstract import SOARClient
-from soar_sdk.action_results import ActionResult
+from soar_sdk.action_results import ActionResult, PermissiveActionOutput
 from soar_sdk.params import Param
 from soar_sdk.params import Params
 
@@ -39,7 +39,12 @@ class PutFileParams(Params):
         description="Expected SSH server public host key in OpenSSH format; overrides the asset value when supplied"
     )
 
-def ssh_put_file(params: PutFileParams, soar: SOARClient, asset: Asset) -> ActionResult:
+
+class PutFileOutput(PermissiveActionOutput):
+    """Preserve the legacy summary returned by the ActionResult handler."""
+
+
+def ssh_put_file(params: PutFileParams, soar: SOARClient, asset: Asset) -> PutFileOutput:
     param = params.model_dump()
     try:
         attachments = soar.vault.get_attachment(vault_id=params.vault_id)

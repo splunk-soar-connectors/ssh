@@ -14,6 +14,10 @@
 
 import shlex
 
+IPTABLES_PROTOCOLS = frozenset(
+    {"all", "tcp", "udp", "udplite", "icmp", "esp", "ah", "sctp"}
+)
+
 
 def quote_shell_argument(value, name):
     """Return a non-empty shell argument with shell metacharacters quoted."""

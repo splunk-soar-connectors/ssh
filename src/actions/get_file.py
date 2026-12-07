@@ -17,8 +17,7 @@ from ..client import SSHFailure
 from ..client import connected_client
 from pathlib import Path
 from soar_sdk.abstract import SOARClient
-from soar_sdk.action_results import ActionOutput
-from soar_sdk.action_results import ActionResult
+from soar_sdk.action_results import ActionResult, PermissiveActionOutput
 from soar_sdk.params import Param
 from soar_sdk.params import Params
 
@@ -38,7 +37,12 @@ class GetFileParams(Params):
         description="Expected SSH server public host key in OpenSSH format; overrides the asset value when supplied"
     )
 
-def ssh_get_file(params: GetFileParams, soar: SOARClient, asset: Asset) -> ActionOutput:
+
+class GetFileOutput(PermissiveActionOutput):
+    """Preserve the legacy file transfer summary from the ActionResult handler."""
+
+
+def ssh_get_file(params: GetFileParams, soar: SOARClient, asset: Asset) -> GetFileOutput:
     file_name = Path(params.file_path).name
     vault_path = str(Path(soar.vault.get_vault_tmp_dir()) / file_name)
     try:
