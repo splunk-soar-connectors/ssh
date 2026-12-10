@@ -25,6 +25,7 @@ def quote_shell_argument(value, name):
         raise ValueError(f"Invalid value for '{name}'")
     return shlex.quote(value)
 
+
 def quote_iptables_chain(value):
     """Validate and quote an iptables chain name."""
     if not isinstance(value, str) or not value:
@@ -37,6 +38,7 @@ def quote_iptables_chain(value):
         )
     return shlex.quote(value)
 
+
 def validate_iptables_protocol(value):
     """Return a supported iptables protocol in lowercase."""
     if not isinstance(value, str) or value.strip().lower() not in IPTABLES_PROTOCOLS:
@@ -44,6 +46,7 @@ def validate_iptables_protocol(value):
             "Invalid protocol. Use one of: ah, all, esp, icmp, sctp, tcp, udp, udplite"
         )
     return value.strip().lower()
+
 
 def quote_iptables_comment(value):
     """Format a safely quoted iptables comment."""

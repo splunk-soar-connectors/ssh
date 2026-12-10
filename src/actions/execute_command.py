@@ -45,8 +45,10 @@ class ExecuteProgramParams(Params):
         description="Expected SSH server public host key in OpenSSH format; overrides the asset value when supplied"
     )
 
+
 class ExecuteProgramOutput(ActionOutput):
     output: str = OutputField(example_values=["Shell Output"])
+
 
 def ssh_execute_command(
     params: ExecuteProgramParams, soar: SOARClient, asset: Asset
@@ -82,9 +84,13 @@ def ssh_execute_command(
             )
 
         authentication_password = None if asset.rsa_key_file else asset.password
-        if not asset.root and command.split() and (
-            command.split()[0] == "sudo"
-            or (asset.powerbroker and command.split()[0] == "pbrun")
+        if (
+            not asset.root
+            and command.split()
+            and (
+                command.split()[0] == "sudo"
+                or (asset.powerbroker and command.split()[0] == "pbrun")
+            )
         ):
             if authentication_password is None:
                 return ActionResult(

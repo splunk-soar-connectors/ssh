@@ -32,8 +32,10 @@ class RebootSystemParams(Params):
         description="Expected SSH server public host key in OpenSSH format; overrides the asset value when supplied"
     )
 
+
 class RebootSystemOutput(ActionOutput):
     output: str = OutputField(example_values=["Shell returned no errors"])
+
 
 def ssh_reboot_server(
     params: RebootSystemParams, soar: SOARClient, asset: Asset
@@ -54,7 +56,9 @@ def ssh_reboot_server(
         result = ActionResult(False, output, param)
         data = output
     else:
-        result = ActionResult(True, "Command successfully executed and shell returned no errors", param)
+        result = ActionResult(
+            True, "Command successfully executed and shell returned no errors", param
+        )
         data = "Shell returned no errors"
     result.add_data({"output": data})
     result.set_summary({"exit_status": exit_status})

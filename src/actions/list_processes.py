@@ -34,6 +34,7 @@ class ListProcessesParams(Params):
         description="Expected SSH server public host key in OpenSSH format; overrides the asset value when supplied"
     )
 
+
 class ProcessesOutput(ActionOutput):
     command: str = OutputField(example_values=["systemd"])
     pid: str = OutputField(cef_types=["pid"], example_values=["12345"])
@@ -42,8 +43,10 @@ class ProcessesOutput(ActionOutput):
     uid: str = OutputField(example_values=["0"])
     user: str = OutputField(cef_types=["user name"], example_values=["testuser"])
 
+
 class ListProcessesOutput(ActionOutput):
     processes: list[ProcessesOutput]
+
 
 def ssh_list_processes(
     params: ListProcessesParams, soar: SOARClient, asset: Asset
@@ -83,7 +86,11 @@ def ssh_list_processes(
             values = line.split()
             process = {}
             for index, header in enumerate(headers):
-                process[header.lower()] = " ".join(values[index:]) if index == len(headers) - 1 else values[index]
+                process[header.lower()] = (
+                    " ".join(values[index:])
+                    if index == len(headers) - 1
+                    else values[index]
+                )
             processes.append(process)
     except Exception:
         return ActionResult(

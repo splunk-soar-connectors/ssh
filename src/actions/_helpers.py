@@ -29,25 +29,35 @@ def _run_action(
     param = params.model_dump()
     authentication_password = None if asset.rsa_key_file else asset.password
     if privileged and not asset.root and authentication_password is None:
-        return ActionResult(
-            False,
-            "Unable to run commands that require root without a specified password",
-            param,
-        ), None, None
+        return (
+            ActionResult(
+                False,
+                "Unable to run commands that require root without a specified password",
+                param,
+            ),
+            None,
+            None,
+        )
     try:
         with connected_client(asset, params.ip_hostname, params.ssh_host_key) as client:
             if linux_only:
                 system, _ = run_command(client, "uname -s", timeout=asset.timeout)
                 if system.strip() == "Darwin":
-                    return ActionResult(
-                        False,
-                        "Firewall actions are not supported for OS X",
-                        param,
-                    ), None, None
+                    return (
+                        ActionResult(
+                            False,
+                            "Firewall actions are not supported for OS X",
+                            param,
+                        ),
+                        None,
+                        None,
+                    )
             output, exit_status = run_command(
                 client,
                 command,
-                password=authentication_password if privileged and not asset.root else None,
+                password=authentication_password
+                if privileged and not asset.root
+                else None,
                 pseudo_terminal=bool(asset.pseudo_terminal),
                 powerbroker=bool(asset.powerbroker),
                 timeout=asset.timeout,
@@ -72,7 +82,13 @@ def _exit_status_result(
         success_message if succeeded else (failure_message or output),
         params.model_dump(),
     )
-    result.add_data({"output": (success_output if success_output is not None else output) if succeeded else output})
+    result.add_data(
+        {
+            "output": (success_output if success_output is not None else output)
+            if succeeded
+            else output
+        }
+    )
     result.set_summary({"exit_status": exit_status})
     return result
 

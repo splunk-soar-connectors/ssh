@@ -44,7 +44,9 @@ class PutFileOutput(PermissiveActionOutput):
     """Preserve the legacy summary returned by the ActionResult handler."""
 
 
-def ssh_put_file(params: PutFileParams, soar: SOARClient, asset: Asset) -> PutFileOutput:
+def ssh_put_file(
+    params: PutFileParams, soar: SOARClient, asset: Asset
+) -> PutFileOutput:
     param = params.model_dump()
     try:
         attachments = soar.vault.get_attachment(vault_id=params.vault_id)
@@ -59,7 +61,9 @@ def ssh_put_file(params: PutFileParams, soar: SOARClient, asset: Asset) -> PutFi
         )
 
     if attachment.name in params.file_destination:
-        return ActionResult(False, "Error: Do not include filename in the file destination", param)
+        return ActionResult(
+            False, "Error: Do not include filename in the file destination", param
+        )
     destination = f"{params.file_destination}{'' if params.file_destination.endswith('/') else '/'}{attachment.name}"
     try:
         with connected_client(asset, params.ip_hostname, params.ssh_host_key) as client:

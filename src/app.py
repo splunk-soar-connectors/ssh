@@ -22,7 +22,7 @@ from .test_connectivity import run_test_connectivity
 
 def create_ssh_soar_connector_app() -> App:
     app = App(
-        name="ssh",
+        name="SSH",
         app_type="endpoint",
         logo="logo_splunk.svg",
         logo_dark="logo_splunk_dark.svg",

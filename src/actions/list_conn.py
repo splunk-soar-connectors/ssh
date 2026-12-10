@@ -46,6 +46,7 @@ class ListConnectionsParams(Params):
         description="Expected SSH server public host key in OpenSSH format; overrides the asset value when supplied"
     )
 
+
 class ConnectionsOutput(ActionOutput):
     cmd: str = OutputField(example_values=["sshd:"])
     inode: str = OutputField(example_values=["159395"])
@@ -60,13 +61,18 @@ class ConnectionsOutput(ActionOutput):
     state: str = OutputField(example_values=["ESTABLISHED"])
     uid: str = OutputField(example_values=["0"])
 
+
 class ListConnectionsOutput(ActionOutput):
     connections: list[ConnectionsOutput]
+
 
 def ssh_list_conn(
     params: ListConnectionsParams, soar: SOARClient, asset: Asset
 ) -> ListConnectionsOutput:
-    for name, value in (("local_port", params.local_port), ("remote_port", params.remote_port)):
+    for name, value in (
+        ("local_port", params.local_port),
+        ("remote_port", params.remote_port),
+    ):
         if value is not None and (value <= 0 or not float(value).is_integer()):
             return ActionResult(
                 False,
@@ -89,7 +95,11 @@ def ssh_list_conn(
                 powerbroker=bool(asset.powerbroker),
                 timeout=asset.timeout,
             )
-            command = "sudo -S lsof -nP -i" if system.strip() == "Darwin" else "sudo -S netstat -etnp"
+            command = (
+                "sudo -S lsof -nP -i"
+                if system.strip() == "Darwin"
+                else "sudo -S netstat -etnp"
+            )
             output, exit_status = run_command(
                 client,
                 command,
@@ -116,7 +126,11 @@ def ssh_list_conn(
         if system.strip() == "Darwin"
         else _parse_connections_linux(output, params)
     )
-    result = ActionResult(True, "Command successfully executed and shell returned no errors", params.model_dump())
+    result = ActionResult(
+        True,
+        "Command successfully executed and shell returned no errors",
+        params.model_dump(),
+    )
     result.add_data({"connections": connections})
     result.set_summary({"exit_status": exit_status})
     return result

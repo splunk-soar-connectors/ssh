@@ -13,10 +13,11 @@
 # limitations under the License.
 
 import base64
-import os
+import contextlib
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
+from pathlib import Path
 from socket import gaierror
 
 import paramiko
@@ -37,44 +38,50 @@ class SSHFailure(Exception):
 def _exception_detail(error: Exception) -> str:
     error_code = "Error code unavailable"
     error_message = "Error message unavailable. Please check the asset configuration and|or action parameters."
-    try:
-        if error.args:
-            if len(error.args) > 1:
-                error_code, error_message = error.args[:2]
-            else:
-                error_message = error.args[0]
-    except Exception:
-        pass
+    if len(error.args) > 1:
+        error_code, error_message = error.args[:2]
+    elif error.args:
+        error_message = error.args[0]
     return f"Error Code: {error_code}. Error Message: {error_message}"
 
 
 @contextmanager
-def connected_client(asset, server: str, action_host_key: str | None = None) -> Iterator[paramiko.SSHClient]:
+def connected_client(
+    asset, server: str, action_host_key: str | None = None
+) -> Iterator[paramiko.SSHClient]:
     if asset.rsa_key_file is None and asset.password is None:
-        raise SSHFailure("Please specify either a password or RSA key to establish the connection")
+        raise SSHFailure(
+            "Please specify either a password or RSA key to establish the connection"
+        )
 
     key = None
     password = asset.password
     if asset.rsa_key_file:
         key_path = asset.rsa_key_file
-        if not os.path.exists(key_path):
+        if not Path(key_path).exists():
             candidates = (
                 f"/home/phantom-worker/.ssh/{key_path}",
                 f"/home/phanru/.ssh/{key_path}",
             )
-            key_path = next((candidate for candidate in candidates if os.path.exists(candidate)), "")
+            key_path = next(
+                (candidate for candidate in candidates if Path(candidate).exists()), ""
+            )
         try:
             if not key_path:
                 raise FileNotFoundError("No such file or directory")
             key = paramiko.RSAKey.from_private_key_file(key_path)
             password = None
         except Exception as error:
-            raise SSHFailure(f"Could not establish SSH connection to server. {_exception_detail(error)}") from error
+            raise SSHFailure(
+                f"Could not establish SSH connection to server. {_exception_detail(error)}"
+            ) from error
 
     client = paramiko.SSHClient()
     try:
         try:
-            configure_host_key_verification(client, server, asset.ssh_host_key, action_host_key)
+            configure_host_key_verification(
+                client, server, asset.ssh_host_key, action_host_key
+            )
         except ValueError as error:
             raise SSHFailure(str(error)) from error
 
@@ -89,19 +96,27 @@ def connected_client(asset, server: str, action_host_key: str | None = None) -> 
                 "timeout": FIRST_RECV_TIMEOUT,
             }
             if asset.disable_sha2:
-                connect_args["disabled_algorithms"] = {"pubkeys": ["rsa-sha2-512", "rsa-sha2-256"]}
+                connect_args["disabled_algorithms"] = {
+                    "pubkeys": ["rsa-sha2-512", "rsa-sha2-256"]
+                }
             client.connect(**connect_args)
         except paramiko.AuthenticationException as error:
-            raise SSHFailure("Authentication failed, please verify your credentials") from error
+            raise SSHFailure(
+                "Authentication failed, please verify your credentials"
+            ) from error
         except paramiko.BadHostKeyException as error:
-            raise SSHFailure(f"Unable to verify server's host key. {_exception_detail(error)}") from error
+            raise SSHFailure(
+                f"Unable to verify server's host key. {_exception_detail(error)}"
+            ) from error
         except gaierror as error:
             raise SSHFailure(
                 "Could not establish SSH connection to server. "
                 f"Error occurred while resolving '{server}'"
             ) from error
         except Exception as error:
-            raise SSHFailure(f"Could not establish SSH connection to server. {_exception_detail(error)}") from error
+            raise SSHFailure(
+                f"Could not establish SSH connection to server. {_exception_detail(error)}"
+            ) from error
         yield client
     finally:
         client.close()
@@ -134,12 +149,10 @@ def run_command(
             if channel.recv_ready():
                 output += channel.recv(8192).decode("utf-8")
                 if send_password and password:
-                    try:
+                    with contextlib.suppress(OSError):
                         channel.send(f"{password}\n")
                         if not pseudo_terminal:
                             output += "\n"
-                    except OSError:
-                        pass
                     send_password = False
             elif channel.exit_status_ready() and not channel.recv_ready():
                 break
@@ -148,14 +161,20 @@ def run_command(
 
         lines = []
         for line in output.splitlines():
-            if (password and password in line) or "[sudo] password for" in line or (powerbroker and "Password:" in line):
+            if (
+                (password and password in line)
+                or "[sudo] password for" in line
+                or (powerbroker and "Password:" in line)
+            ):
                 continue
             lines.append(line)
         return "\n".join(lines), channel.recv_exit_status()
     except SSHFailure:
         raise
     except Exception as error:
-        raise SSHFailure(f"On device execution of command '{command}' failed. {_exception_detail(error)}") from error
+        raise SSHFailure(
+            f"On device execution of command '{command}' failed. {_exception_detail(error)}"
+        ) from error
     finally:
         if channel is not None:
             channel.close()
@@ -169,7 +188,11 @@ def configure_host_key_verification(client, server, asset_key, action_key=None):
         return
 
     try:
-        if not isinstance(expected_key, str) or "\n" in expected_key or "\r" in expected_key:
+        if (
+            not isinstance(expected_key, str)
+            or "\n" in expected_key
+            or "\r" in expected_key
+        ):
             raise ValueError("Expected one public host key")
         key_type, key_data, *_comment = expected_key.split()
         host_key = paramiko.PKey.from_type_string(

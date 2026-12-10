@@ -1,4 +1,4 @@
-# ssh
+# SSH
 
 Publisher: Splunk <br>
 Connector Version: 3.1.1 <br>
@@ -129,7 +129,7 @@ display all the previous reboot dates and times for the system.
 
 ### Configuration variables
 
-This table lists the configuration variables required to operate ssh. These variables are specified when configuring a SSH asset in Splunk SOAR.
+This table lists the configuration variables required to operate SSH. These variables are specified when configuring a SSH asset in Splunk SOAR.
 
 VARIABLE | REQUIRED | TYPE | DESCRIPTION
 -------- | -------- | ---- | -----------

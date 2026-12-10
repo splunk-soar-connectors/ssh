@@ -33,105 +33,105 @@ from .put_file import ssh_put_file
 def register_actions(app: App) -> App:
     app.register_action(
         action=ssh_execute_command,
-        description='Executes a program on the remote machine',
-        action_type='generic',
+        description="Executes a program on the remote machine",
+        action_type="generic",
         read_only=False,
         verbose="Please provide a value for the 'timeout' parameter when executing continuous commands such as 'ping' so that the action does not keep running indefinitely.",
     )
 
     app.register_action(
         action=ssh_list_conn,
-        description='Lists all the network connections. Requires root privileges. Requires netstat to be installed',
-        action_type='investigate',
-        verbose='Executes the following command<br><code>sudo -S netstat -etnp</code><br>On OS X the following command is executed instead<br><code>sudo -S  lsof -nP -i</code><br>Note that the name of the command in the output is limited to 9 characters.',
+        description="Lists all the network connections. Requires root privileges. Requires netstat to be installed",
+        action_type="investigate",
+        verbose="Executes the following command<br><code>sudo -S netstat -etnp</code><br>On OS X the following command is executed instead<br><code>sudo -S  lsof -nP -i</code><br>Note that the name of the command in the output is limited to 9 characters.",
     )
 
     app.register_action(
         action=ssh_block_ip,
-        description='Add an iptables rule to the Linux server. Requires root privileges. Not supported on OS X',
-        action_type='contain',
+        description="Add an iptables rule to the Linux server. Requires root privileges. Not supported on OS X",
+        action_type="contain",
         read_only=False,
-        verbose='Need to specify either an IP or a port to block.<br>Executes the following command<br><code>sudo -S iptables -I &lt;DIRECTION&gt; -p &lt;PROTOCOL&gt; &lt;IP&gt; &lt;PORT&gt; -j DROP -m &lt;COMMENT&gt;</code><br>where the IP and PORT fields will block either source or destination based on the DIRECTION.<br>Only iptables is supported.',
+        verbose="Need to specify either an IP or a port to block.<br>Executes the following command<br><code>sudo -S iptables -I &lt;DIRECTION&gt; -p &lt;PROTOCOL&gt; &lt;IP&gt; &lt;PORT&gt; -j DROP -m &lt;COMMENT&gt;</code><br>where the IP and PORT fields will block either source or destination based on the DIRECTION.<br>Only iptables is supported.",
     )
 
     app.register_action(
         action=ssh_list_fw_rules,
-        description='Lists the rules in iptables. Requires root privileges. Not supported on OS X',
-        action_type='investigate',
-        verbose='Executes the following command<br><code>sudo -S iptables -L &lt;CHAIN&gt; --line-numbers -n</code><br>Only iptables is supported.',
+        description="Lists the rules in iptables. Requires root privileges. Not supported on OS X",
+        action_type="investigate",
+        verbose="Executes the following command<br><code>sudo -S iptables -L &lt;CHAIN&gt; --line-numbers -n</code><br>Only iptables is supported.",
     )
 
     app.register_action(
         action=ssh_delete_fw_rule,
-        description='Delete a firewall rule. Requires root privileges. Not supported on OS X',
-        action_type='correct',
+        description="Delete a firewall rule. Requires root privileges. Not supported on OS X",
+        action_type="correct",
         read_only=False,
-        verbose='Executes the following command<br><code>sudo -S iptables -D &lt;CHAIN&gt; &lt;NUMBER&gt;</code><br>Only iptables is supported.',
+        verbose="Executes the following command<br><code>sudo -S iptables -D &lt;CHAIN&gt; &lt;NUMBER&gt;</code><br>Only iptables is supported.",
     )
 
     app.register_action(
         action=ssh_reboot_server,
-        description='Reboot the endpoint (Requires root privileges)',
-        action_type='contain',
+        description="Reboot the endpoint (Requires root privileges)",
+        action_type="contain",
         read_only=False,
-        verbose='Executes the following command<br><code>sudo -S shutdown -r now</code>',
+        verbose="Executes the following command<br><code>sudo -S shutdown -r now</code>",
     )
 
     app.register_action(
         action=ssh_shutdown_server,
-        description='Shutdown the endpoint(Requires root privileges)',
-        action_type='contain',
+        description="Shutdown the endpoint(Requires root privileges)",
+        action_type="contain",
         read_only=False,
-        verbose='Executes the following command<br><code>sudo -S shutdown -h now</code>',
+        verbose="Executes the following command<br><code>sudo -S shutdown -h now</code>",
     )
 
     app.register_action(
         action=ssh_kill_process,
-        description='Terminate a process (Requires root privileges)',
-        action_type='contain',
+        description="Terminate a process (Requires root privileges)",
+        action_type="contain",
         read_only=False,
-        verbose='Executes the following command<br><code>sudo -S kill -SIGKILL &lt;PID&gt;</code>',
+        verbose="Executes the following command<br><code>sudo -S kill -SIGKILL &lt;PID&gt;</code>",
     )
 
     app.register_action(
         action=ssh_logout_user,
-        description='Logout a user on endpoint (Requires root privileges)',
-        action_type='contain',
+        description="Logout a user on endpoint (Requires root privileges)",
+        action_type="contain",
         read_only=False,
-        verbose='Executes the following command<br><code>sudo -S pkill -SIGKILL &lt;USER_NAME&gt;</code><br>This will terminate any sessions with this user as well as any other processes which they are running. Be careful when running this with certain users (i.e. root).',
+        verbose="Executes the following command<br><code>sudo -S pkill -SIGKILL &lt;USER_NAME&gt;</code><br>This will terminate any sessions with this user as well as any other processes which they are running. Be careful when running this with certain users (i.e. root).",
     )
 
     app.register_action(
         action=ssh_list_processes,
-        description='List processes on endpoint',
-        action_type='investigate',
-        verbose='Executes the following command<br><code>ps c -Ao user,uid,pid,ppid,stime,command</code>',
+        description="List processes on endpoint",
+        action_type="investigate",
+        verbose="Executes the following command<br><code>ps c -Ao user,uid,pid,ppid,stime,command</code>",
     )
 
     app.register_action(
         action=get_disk_usage,
-        description='Retrieve disk usage from endpoint',
-        action_type='investigate',
+        description="Retrieve disk usage from endpoint",
+        action_type="investigate",
     )
 
     app.register_action(
         action=get_memory_usage,
-        description='Retrieve memory usage from endpoint',
-        action_type='investigate',
+        description="Retrieve memory usage from endpoint",
+        action_type="investigate",
     )
 
     app.register_action(
         action=ssh_get_file,
-        description='Retrieve a file from the endpoint and save it to the vault',
-        action_type='investigate',
-        verbose='The file path needs to be an absolute path. For example, <b>/home/USER/file.tgz</b> instead of <b>~/file.tgz</b>.',
+        description="Retrieve a file from the endpoint and save it to the vault",
+        action_type="investigate",
+        verbose="The file path needs to be an absolute path. For example, <b>/home/USER/file.tgz</b> instead of <b>~/file.tgz</b>.",
     )
 
     app.register_action(
         action=ssh_put_file,
-        description='Put a file from the vault to another location',
-        action_type='generic',
+        description="Put a file from the vault to another location",
+        action_type="generic",
         read_only=False,
-        verbose='The file path needs to be an absolute path. For example, <b>/home/USER/</b> instead of <b>~/USER</b>.',
+        verbose="The file path needs to be an absolute path. For example, <b>/home/USER/</b> instead of <b>~/USER</b>.",
     )
     return app

@@ -42,7 +42,9 @@ class GetFileOutput(PermissiveActionOutput):
     """Preserve the legacy file transfer summary from the ActionResult handler."""
 
 
-def ssh_get_file(params: GetFileParams, soar: SOARClient, asset: Asset) -> GetFileOutput:
+def ssh_get_file(
+    params: GetFileParams, soar: SOARClient, asset: Asset
+) -> GetFileOutput:
     file_name = Path(params.file_path).name
     vault_path = str(Path(soar.vault.get_vault_tmp_dir()) / file_name)
     try:
@@ -64,7 +66,9 @@ def ssh_get_file(params: GetFileParams, soar: SOARClient, asset: Asset) -> GetFi
             file_name=file_name,
         )
     except Exception as error:
-        return ActionResult(False, f"Failed to add file to vault: {error}", params.model_dump())
+        return ActionResult(
+            False, f"Failed to add file to vault: {error}", params.model_dump()
+        )
     result = ActionResult(True, "Transferred file", params.model_dump())
     result.set_summary(
         {

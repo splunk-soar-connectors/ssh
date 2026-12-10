@@ -22,7 +22,9 @@ from .client import SSHFailure, connected_client, run_command
 def run_test_connectivity(soar: SOARClient, asset: Asset) -> None:
     endpoint = asset.ip_hostname
     if not endpoint:
-        raise ActionFailure("Please specify either a hostname or IP to establish the connection")
+        raise ActionFailure(
+            "Please specify either a hostname or IP to establish the connection"
+        )
     try:
         with connected_client(asset, endpoint) as client:
             run_command(

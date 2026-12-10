@@ -38,8 +38,10 @@ class DeleteFirewallRuleParams(Params):
         description="Expected SSH server public host key in OpenSSH format; overrides the asset value when supplied"
     )
 
+
 class DeleteFirewallRuleOutput(ActionOutput):
     output: str = OutputField(example_values=["Shell Output"])
+
 
 def ssh_delete_fw_rule(
     params: DeleteFirewallRuleParams, soar: SOARClient, asset: Asset
@@ -54,7 +56,9 @@ def ssh_delete_fw_rule(
             "Please provide a valid non-negative integer value in the 'number' parameter",
             params.model_dump(),
         )
-    authentication_password = None if asset.root or asset.rsa_key_file else asset.password
+    authentication_password = (
+        None if asset.root or asset.rsa_key_file else asset.password
+    )
     error, output, exit_status = _run_action(
         params,
         asset,
@@ -65,7 +69,11 @@ def ssh_delete_fw_rule(
     if error:
         return error
     if exit_status:
-        message = "Shell returned an error. No shell output returned" if not output else f"Shell returned an error. Shell output: '{output}'"
+        message = (
+            "Shell returned an error. No shell output returned"
+            if not output
+            else f"Shell returned an error. Shell output: '{output}'"
+        )
         result = ActionResult(False, message, params.model_dump())
         result.add_data({"output": output})
         return result

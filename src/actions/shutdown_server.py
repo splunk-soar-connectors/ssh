@@ -36,8 +36,10 @@ class ShutdownSystemParams(Params):
         description="Expected SSH server public host key in OpenSSH format; overrides the asset value when supplied"
     )
 
+
 class ShutdownSystemOutput(ActionOutput):
     output: str = OutputField(example_values=["Shell returned no errors"])
+
 
 def ssh_shutdown_server(
     params: ShutdownSystemParams, soar: SOARClient, asset: Asset

@@ -68,7 +68,15 @@ def get_memory_usage(
         output,
         ["", "total", "used", "free", "shared", "buff/cache", "available"],
         best_fit=False,
-        new_header_names=["Type", "Total", "Used", "Free", "Shared", "Buff/Cache", "Available"],
+        new_header_names=[
+            "Type",
+            "Total",
+            "Used",
+            "Free",
+            "Shared",
+            "Buff/Cache",
+            "Available",
+        ],
     )
     result = ActionResult(True, "", param)
     result.add_data(rows)

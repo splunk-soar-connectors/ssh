@@ -40,6 +40,7 @@ class ListFirewallRulesParams(Params):
         description="Expected SSH server public host key in OpenSSH format; overrides the asset value when supplied"
     )
 
+
 class RulesOutput(ActionOutput):
     chain: str = OutputField(example_values=["INPUT"])
     destination: str = OutputField(example_values=["0.0.0.0/0"])
@@ -49,13 +50,17 @@ class RulesOutput(ActionOutput):
     source: str = OutputField(example_values=["0.0.0.0/0"])
     target: str = OutputField(example_values=["DOCKER"])
 
+
 class ListFirewallRulesOutput(ActionOutput):
     rules: list[RulesOutput]
+
 
 def ssh_list_fw_rules(
     params: ListFirewallRulesParams, soar: SOARClient, asset: Asset
 ) -> ListFirewallRulesOutput:
-    if params.port is not None and (params.port <= 0 or not float(params.port).is_integer()):
+    if params.port is not None and (
+        params.port <= 0 or not float(params.port).is_integer()
+    ):
         return ActionResult(
             False,
             "Please provide a valid non-zero positive integer value in the 'port' parameter",
@@ -65,7 +70,9 @@ def ssh_list_fw_rules(
         chain = quote_iptables_chain(params.chain) if params.chain else ""
     except ValueError as error:
         return ActionResult(False, str(error), params.model_dump())
-    authentication_password = None if asset.root or asset.rsa_key_file else asset.password
+    authentication_password = (
+        None if asset.root or asset.rsa_key_file else asset.password
+    )
     if not asset.root and authentication_password is None:
         return ActionResult(
             False,
@@ -76,7 +83,11 @@ def ssh_list_fw_rules(
         with connected_client(asset, params.ip_hostname, params.ssh_host_key) as client:
             system, _ = run_command(client, "uname -s", timeout=asset.timeout)
             if system.strip() == "Darwin":
-                return ActionResult(False, "Firewall actions are not supported for OS X", params.model_dump())
+                return ActionResult(
+                    False,
+                    "Firewall actions are not supported for OS X",
+                    params.model_dump(),
+                )
             output, exit_status = run_command(
                 client,
                 f"sudo -S iptables -L {chain} --line-numbers -n",
@@ -88,19 +99,31 @@ def ssh_list_fw_rules(
     except SSHFailure as error:
         return ActionResult(False, str(error), params.model_dump())
     if exit_status:
-        message = "Shell returned an error. No shell output returned" if not output else f"Shell returned an error. Shell output: '{output}'"
+        message = (
+            "Shell returned an error. No shell output returned"
+            if not output
+            else f"Shell returned an error. Shell output: '{output}'"
+        )
         result = ActionResult(False, message, params.model_dump())
         result.add_data({"output": output})
         result.set_summary({"exit_status": exit_status})
         return result
-    rules = _parse_firewall_rules(output, params.protocol or "", str(int(params.port)) if params.port else "")
-    result = ActionResult(True, "Command successfully executed and shell returned no errors", params.model_dump())
+    rules = _parse_firewall_rules(
+        output, params.protocol or "", str(int(params.port)) if params.port else ""
+    )
+    result = ActionResult(
+        True,
+        "Command successfully executed and shell returned no errors",
+        params.model_dump(),
+    )
     result.add_data({"rules": rules})
     result.set_summary({"exit_status": exit_status})
     return result
 
 
-def _parse_firewall_rules(output: str, protocol: str, port: str) -> list[dict[str, str]]:
+def _parse_firewall_rules(
+    output: str, protocol: str, port: str
+) -> list[dict[str, str]]:
     rules = []
     current_chain = ""
     rows = output.splitlines()
@@ -116,7 +139,9 @@ def _parse_firewall_rules(output: str, protocol: str, port: str) -> list[dict[st
             fields = rows[index].split()
             if len(fields) >= 6:
                 options = " ".join(fields[6:])
-                if (not protocol or fields[2] == protocol) and (not port or port in options):
+                if (not protocol or fields[2] == protocol) and (
+                    not port or port in options
+                ):
                     rules.append(
                         {
                             "chain": current_chain,

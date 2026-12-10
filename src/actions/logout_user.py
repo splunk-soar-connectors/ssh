@@ -37,8 +37,10 @@ class LogoffUserParams(Params):
         description="Expected SSH server public host key in OpenSSH format; overrides the asset value when supplied"
     )
 
+
 class LogoffUserOutput(ActionOutput):
     output: str = OutputField(example_values=["Successfully logged off  user: <user>"])
+
 
 def ssh_logout_user(
     params: LogoffUserParams, soar: SOARClient, asset: Asset

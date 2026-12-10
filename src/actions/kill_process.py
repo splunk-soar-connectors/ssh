@@ -36,15 +36,21 @@ class TerminateProcessParams(Params):
         description="Expected SSH server public host key in OpenSSH format; overrides the asset value when supplied"
     )
 
+
 class TerminateProcessOutput(ActionOutput):
     output: str = OutputField(example_values=["Successfully terminated pid <pid>"])
+
 
 def ssh_kill_process(
     params: TerminateProcessParams, soar: SOARClient, asset: Asset
 ) -> TerminateProcessOutput:
     pid = params.pid
     if pid < 0 or not float(pid).is_integer():
-        return ActionResult(False, "Please provide a valid integer value in the 'pid' parameter", params.model_dump())
+        return ActionResult(
+            False,
+            "Please provide a valid integer value in the 'pid' parameter",
+            params.model_dump(),
+        )
     command = f"sudo -S kill -SIGKILL {int(pid)}"
     error, output, exit_status = _run_action(params, asset, command, privileged=True)
     if error:

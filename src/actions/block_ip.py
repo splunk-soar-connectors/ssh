@@ -54,8 +54,10 @@ class BlockIpParams(Params):
         description="Expected SSH server public host key in OpenSSH format; overrides the asset value when supplied"
     )
 
+
 class BlockIpOutput(ActionOutput):
     output: str = OutputField(example_values=["Shell Output"])
+
 
 def ssh_block_ip(
     params: BlockIpParams, soar: SOARClient, asset: Asset
@@ -84,7 +86,9 @@ def ssh_block_ip(
             return ActionResult(False, str(error), params.model_dump())
         remote_ip = f"{'-s' if direction == 'INPUT' else '-d'} {remote_ip_value}"
     remote_port = params.remote_port
-    if remote_port is not None and (remote_port < 0 or not float(remote_port).is_integer()):
+    if remote_port is not None and (
+        remote_port < 0 or not float(remote_port).is_integer()
+    ):
         return ActionResult(
             False,
             "Please provide a valid non-negative integer value in the 'remote_port' parameter",
@@ -99,7 +103,9 @@ def ssh_block_ip(
         )
     comment = f"-m comment --comment {quote_iptables_comment(params.comment)}"
     command = f"sudo -S iptables -I {direction} -p {protocol} {remote_ip} {port} -j DROP {comment}"
-    authentication_password = None if asset.root or asset.rsa_key_file else asset.password
+    authentication_password = (
+        None if asset.root or asset.rsa_key_file else asset.password
+    )
     error, output, exit_status = _run_action(
         params, asset, command, privileged=True, linux_only=True
     )
