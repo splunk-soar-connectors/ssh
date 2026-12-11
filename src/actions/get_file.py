@@ -59,6 +59,7 @@ def ssh_get_file(
     except Exception as error:
         return ActionResult(False, f"Error getting file. {error}", params.model_dump())
 
+    file_size = Path(vault_path).stat().st_size
     try:
         vault_id = soar.vault.add_attachment(
             soar.get_executing_container_id(),
@@ -74,7 +75,7 @@ def ssh_get_file(
         {
             "vault_id": vault_id,
             "name": file_name,
-            "size": Path(vault_path).stat().st_size,
+            "size": file_size,
         }
     )
     return result
