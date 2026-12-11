@@ -147,20 +147,20 @@ VARIABLE | REQUIRED | TYPE | DESCRIPTION
 ### Supported Actions
 
 [test connectivity](#action-test-connectivity) - test connectivity <br>
-[ssh execute command](#action-ssh-execute-command) - Executes a program on the remote machine <br>
-[ssh list conn](#action-ssh-list-conn) - Lists all the network connections. Requires root privileges. Requires netstat to be installed <br>
-[ssh block ip](#action-ssh-block-ip) - Add an iptables rule to the Linux server. Requires root privileges. Not supported on OS X <br>
-[ssh list fw rules](#action-ssh-list-fw-rules) - Lists the rules in iptables. Requires root privileges. Not supported on OS X <br>
-[ssh delete fw rule](#action-ssh-delete-fw-rule) - Delete a firewall rule. Requires root privileges. Not supported on OS X <br>
-[ssh reboot server](#action-ssh-reboot-server) - Reboot the endpoint (Requires root privileges) <br>
-[ssh shutdown server](#action-ssh-shutdown-server) - Shutdown the endpoint(Requires root privileges) <br>
-[ssh kill process](#action-ssh-kill-process) - Terminate a process (Requires root privileges) <br>
-[ssh logout user](#action-ssh-logout-user) - Logout a user on endpoint (Requires root privileges) <br>
-[ssh list processes](#action-ssh-list-processes) - List processes on endpoint <br>
+[execute program](#action-execute-program) - Executes a program on the remote machine <br>
+[list connections](#action-list-connections) - Lists all the network connections. Requires root privileges. Requires netstat to be installed <br>
+[block ip](#action-block-ip) - Add an iptables rule to the Linux server. Requires root privileges. Not supported on OS X <br>
+[list firewall rules](#action-list-firewall-rules) - Lists the rules in iptables. Requires root privileges. Not supported on OS X <br>
+[delete firewall rule](#action-delete-firewall-rule) - Delete a firewall rule. Requires root privileges. Not supported on OS X <br>
+[reboot system](#action-reboot-system) - Reboot the endpoint (Requires root privileges) <br>
+[shutdown system](#action-shutdown-system) - Shutdown the endpoint(Requires root privileges) <br>
+[terminate process](#action-terminate-process) - Terminate a process (Requires root privileges) <br>
+[logoff user](#action-logoff-user) - Logout a user on endpoint (Requires root privileges) <br>
+[list processes](#action-list-processes) - List processes on endpoint <br>
 [get disk usage](#action-get-disk-usage) - Retrieve disk usage from endpoint <br>
 [get memory usage](#action-get-memory-usage) - Retrieve memory usage from endpoint <br>
-[ssh get file](#action-ssh-get-file) - Retrieve a file from the endpoint and save it to the vault <br>
-[ssh put file](#action-ssh-put-file) - Put a file from the vault to another location
+[get file](#action-get-file) - Retrieve a file from the endpoint and save it to the vault <br>
+[put file](#action-put-file) - Put a file from the vault to another location
 
 ## action: 'test connectivity'
 
@@ -184,7 +184,7 @@ action_result.message | string | | |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
-## action: 'ssh execute command'
+## action: 'execute program'
 
 Executes a program on the remote machine
 
@@ -218,7 +218,7 @@ action_result.data.\*.output | string | | Shell Output |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
-## action: 'ssh list conn'
+## action: 'list connections'
 
 Lists all the network connections. Requires root privileges. Requires netstat to be installed
 
@@ -265,7 +265,7 @@ action_result.data.\*.connections.\*.uid | string | | 0 |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
-## action: 'ssh block ip'
+## action: 'block ip'
 
 Add an iptables rule to the Linux server. Requires root privileges. Not supported on OS X
 
@@ -303,7 +303,7 @@ action_result.data.\*.output | string | | Shell Output |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
-## action: 'ssh list fw rules'
+## action: 'list firewall rules'
 
 Lists the rules in iptables. Requires root privileges. Not supported on OS X
 
@@ -343,7 +343,7 @@ action_result.data.\*.rules.\*.target | string | | DOCKER |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
-## action: 'ssh delete fw rule'
+## action: 'delete firewall rule'
 
 Delete a firewall rule. Requires root privileges. Not supported on OS X
 
@@ -375,7 +375,7 @@ action_result.data.\*.output | string | | Shell Output |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
-## action: 'ssh reboot server'
+## action: 'reboot system'
 
 Reboot the endpoint (Requires root privileges)
 
@@ -403,7 +403,7 @@ action_result.data.\*.output | string | | Shell returned no errors |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
-## action: 'ssh shutdown server'
+## action: 'shutdown system'
 
 Shutdown the endpoint(Requires root privileges)
 
@@ -431,7 +431,7 @@ action_result.data.\*.output | string | | Shell returned no errors |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
-## action: 'ssh kill process'
+## action: 'terminate process'
 
 Terminate a process (Requires root privileges)
 
@@ -461,7 +461,7 @@ action_result.data.\*.output | string | | Successfully terminated pid <pid> |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
-## action: 'ssh logout user'
+## action: 'logoff user'
 
 Logout a user on endpoint (Requires root privileges)
 
@@ -491,7 +491,7 @@ action_result.data.\*.output | string | | Successfully logged off user: <user> |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
-## action: 'ssh list processes'
+## action: 'list processes'
 
 List processes on endpoint
 
@@ -574,7 +574,7 @@ action_result.parameter.ssh_host_key | string | | |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
-## action: 'ssh get file'
+## action: 'get file'
 
 Retrieve a file from the endpoint and save it to the vault
 
@@ -603,7 +603,7 @@ action_result.parameter.ssh_host_key | string | | |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
-## action: 'ssh put file'
+## action: 'put file'
 
 Put a file from the vault to another location
 

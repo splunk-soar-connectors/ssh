@@ -78,7 +78,7 @@ def get_memory_usage(
             "Available",
         ],
     )
-    result = ActionResult(True, "", param)
+    result = ActionResult(True, "Successfully executed command", param)
     result.add_data(rows)
     result.set_summary({"exit_status": exit_status})
     return result

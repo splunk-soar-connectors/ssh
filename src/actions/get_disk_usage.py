@@ -68,7 +68,7 @@ def get_disk_usage(
         output.replace("%", ""),
         ["Filesystem", "Size", "Used", "Avail", "Use%", "Mounted on"],
     )
-    result = ActionResult(True, "", param)
+    result = ActionResult(True, "Successfully executed command", param)
     result.add_data(rows)
     result.set_summary({"exit_status": exit_status})
     return result

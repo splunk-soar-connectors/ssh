@@ -33,6 +33,7 @@ from .put_file import ssh_put_file
 def register_actions(app: App) -> App:
     app.register_action(
         action=ssh_execute_command,
+        name="execute program",
         description="Executes a program on the remote machine",
         action_type="generic",
         read_only=False,
@@ -41,6 +42,7 @@ def register_actions(app: App) -> App:
 
     app.register_action(
         action=ssh_list_conn,
+        name="list connections",
         description="Lists all the network connections. Requires root privileges. Requires netstat to be installed",
         action_type="investigate",
         verbose="Executes the following command<br><code>sudo -S netstat -etnp</code><br>On OS X the following command is executed instead<br><code>sudo -S  lsof -nP -i</code><br>Note that the name of the command in the output is limited to 9 characters.",
@@ -48,6 +50,7 @@ def register_actions(app: App) -> App:
 
     app.register_action(
         action=ssh_block_ip,
+        name="block ip",
         description="Add an iptables rule to the Linux server. Requires root privileges. Not supported on OS X",
         action_type="contain",
         read_only=False,
@@ -56,6 +59,7 @@ def register_actions(app: App) -> App:
 
     app.register_action(
         action=ssh_list_fw_rules,
+        name="list firewall rules",
         description="Lists the rules in iptables. Requires root privileges. Not supported on OS X",
         action_type="investigate",
         verbose="Executes the following command<br><code>sudo -S iptables -L &lt;CHAIN&gt; --line-numbers -n</code><br>Only iptables is supported.",
@@ -63,6 +67,7 @@ def register_actions(app: App) -> App:
 
     app.register_action(
         action=ssh_delete_fw_rule,
+        name="delete firewall rule",
         description="Delete a firewall rule. Requires root privileges. Not supported on OS X",
         action_type="correct",
         read_only=False,
@@ -71,6 +76,7 @@ def register_actions(app: App) -> App:
 
     app.register_action(
         action=ssh_reboot_server,
+        name="reboot system",
         description="Reboot the endpoint (Requires root privileges)",
         action_type="contain",
         read_only=False,
@@ -79,6 +85,7 @@ def register_actions(app: App) -> App:
 
     app.register_action(
         action=ssh_shutdown_server,
+        name="shutdown system",
         description="Shutdown the endpoint(Requires root privileges)",
         action_type="contain",
         read_only=False,
@@ -87,6 +94,7 @@ def register_actions(app: App) -> App:
 
     app.register_action(
         action=ssh_kill_process,
+        name="terminate process",
         description="Terminate a process (Requires root privileges)",
         action_type="contain",
         read_only=False,
@@ -95,6 +103,7 @@ def register_actions(app: App) -> App:
 
     app.register_action(
         action=ssh_logout_user,
+        name="logoff user",
         description="Logout a user on endpoint (Requires root privileges)",
         action_type="contain",
         read_only=False,
@@ -103,6 +112,7 @@ def register_actions(app: App) -> App:
 
     app.register_action(
         action=ssh_list_processes,
+        name="list processes",
         description="List processes on endpoint",
         action_type="investigate",
         verbose="Executes the following command<br><code>ps c -Ao user,uid,pid,ppid,stime,command</code>",
@@ -110,18 +120,21 @@ def register_actions(app: App) -> App:
 
     app.register_action(
         action=get_disk_usage,
+        name="get disk usage",
         description="Retrieve disk usage from endpoint",
         action_type="investigate",
     )
 
     app.register_action(
         action=get_memory_usage,
+        name="get memory usage",
         description="Retrieve memory usage from endpoint",
         action_type="investigate",
     )
 
     app.register_action(
         action=ssh_get_file,
+        name="get file",
         description="Retrieve a file from the endpoint and save it to the vault",
         action_type="investigate",
         verbose="The file path needs to be an absolute path. For example, <b>/home/USER/file.tgz</b> instead of <b>~/file.tgz</b>.",
@@ -129,6 +142,7 @@ def register_actions(app: App) -> App:
 
     app.register_action(
         action=ssh_put_file,
+        name="put file",
         description="Put a file from the vault to another location",
         action_type="generic",
         read_only=False,
