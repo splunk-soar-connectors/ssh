@@ -251,17 +251,18 @@ action_result.parameter.remote_addr | string | `ip` | |
 action_result.parameter.remote_port | numeric | `port` | |
 action_result.parameter.ssh_host_key | string | | |
 action_result.data.\*.connections.\*.cmd | string | | sshd: |
-action_result.data.\*.connections.\*.inode | string | | 159395 |
+action_result.data.\*.connections.\*.pid | string | `pid` | 17903 |
 action_result.data.\*.connections.\*.local_ip | string | `ip` | 10.1.16.18 |
 action_result.data.\*.connections.\*.local_port | string | `port` | 8888 |
-action_result.data.\*.connections.\*.pid | string | `pid` | 17903 |
-action_result.data.\*.connections.\*.protocol | string | | tcp |
-action_result.data.\*.connections.\*.rec_q | string | | 0 |
 action_result.data.\*.connections.\*.remote_ip | string | `ip` | 10.1.19.21 |
 action_result.data.\*.connections.\*.remote_port | string | `port` | 52678 |
-action_result.data.\*.connections.\*.send_q | string | | 0 |
 action_result.data.\*.connections.\*.state | string | | ESTABLISHED |
 action_result.data.\*.connections.\*.uid | string | | 0 |
+action_result.data.\*.connections.\*.inode | string | | 159395 |
+action_result.data.\*.connections.\*.protocol | string | | tcp |
+action_result.data.\*.connections.\*.rec_q | string | | 0 |
+action_result.data.\*.connections.\*.send_q | string | | 0 |
+action_result.summary.exit_status | numeric | | 0 |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
@@ -334,12 +335,13 @@ action_result.parameter.port | numeric | `port` | |
 action_result.parameter.chain | string | | |
 action_result.parameter.ssh_host_key | string | | |
 action_result.data.\*.rules.\*.chain | string | | INPUT |
-action_result.data.\*.rules.\*.destination | string | | 0.0.0.0/0 |
 action_result.data.\*.rules.\*.num | string | | 1 |
-action_result.data.\*.rules.\*.options | string | | ctstate RELATED,ESTABLISHED |
+action_result.data.\*.rules.\*.target | string | | DOCKER |
 action_result.data.\*.rules.\*.protocol | string | | tcp |
 action_result.data.\*.rules.\*.source | string | | 0.0.0.0/0 |
-action_result.data.\*.rules.\*.target | string | | DOCKER |
+action_result.data.\*.rules.\*.destination | string | | 0.0.0.0/0 |
+action_result.data.\*.rules.\*.options | string | | ctstate RELATED,ESTABLISHED |
+action_result.summary.exit_status | numeric | | 0 |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
@@ -519,8 +521,9 @@ action_result.data.\*.processes.\*.command | string | | systemd |
 action_result.data.\*.processes.\*.pid | string | `pid` | 12345 |
 action_result.data.\*.processes.\*.ppid | string | `pid` | 2 |
 action_result.data.\*.processes.\*.stime | string | | 05:00 |
-action_result.data.\*.processes.\*.uid | string | | 0 |
 action_result.data.\*.processes.\*.user | string | `user name` | testuser |
+action_result.data.\*.processes.\*.uid | string | | 0 |
+action_result.summary.total_processes | numeric | | 1 |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
@@ -546,6 +549,14 @@ action_result.status | string | | success failure |
 action_result.message | string | | |
 action_result.parameter.ip_hostname | string | `ip` `host name` | |
 action_result.parameter.ssh_host_key | string | | |
+action_result.data.\*.rows.\*.Mounted on | string | | |
+action_result.data.\*.rows.\*.Filesystem | string | | /dev/mapper/centos-root |
+action_result.data.\*.rows.\*.Use% | string | | |
+action_result.data.\*.rows.\*.Used | string | | 7.2G |
+action_result.data.\*.rows.\*.Avail | string | | 43G |
+action_result.data.\*.rows.\*.Size | string | | 50G |
+action_result.data.\*.rows.\*.raw | string | | /dev/mapper/centos-root 50G 7.2G 43G 15 / |
+action_result.summary.exit_status | numeric | | 0 |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
@@ -571,6 +582,15 @@ action_result.status | string | | success failure |
 action_result.message | string | | |
 action_result.parameter.ip_hostname | string | `ip` `host name` | |
 action_result.parameter.ssh_host_key | string | | |
+action_result.data.\*.rows.\*.Type | string | | |
+action_result.data.\*.rows.\*.Total | string | | 5.7G |
+action_result.data.\*.rows.\*.Used | string | | 1.9G |
+action_result.data.\*.rows.\*.Free | string | | 1.1G |
+action_result.data.\*.rows.\*.Shared | string | | 306M |
+action_result.data.\*.rows.\*.Buff/Cache | string | | 2.7G |
+action_result.data.\*.rows.\*.Available | string | | 3.1G |
+action_result.data.\*.rows.\*.raw | string | | Mem: 5.7G 1.9G 1.1G 306M 2.7G 3.1G |
+action_result.summary.exit_status | numeric | | 0 |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
@@ -600,6 +620,9 @@ action_result.message | string | | |
 action_result.parameter.ip_hostname | string | `ip` `host name` | |
 action_result.parameter.file_path | string | `file path` | |
 action_result.parameter.ssh_host_key | string | | |
+action_result.summary.vault_id | string | | |
+action_result.summary.name | string | | |
+action_result.summary.size | numeric | | |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
@@ -631,6 +654,7 @@ action_result.parameter.ip_hostname | string | `ip` `host name` | |
 action_result.parameter.vault_id | string | `vault id` | |
 action_result.parameter.file_destination | string | `file path` | |
 action_result.parameter.ssh_host_key | string | | |
+action_result.summary.file_sent | string | | |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 

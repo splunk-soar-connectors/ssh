@@ -15,19 +15,19 @@
 from soar_sdk.app import App
 
 from .execute_command import ssh_execute_command
-from .list_conn import ssh_list_conn
+from .list_conn import ListConnectionsSummary, ssh_list_conn
 from .block_ip import ssh_block_ip
-from .list_fw_rules import ssh_list_fw_rules
+from .list_fw_rules import ListFirewallRulesSummary, ssh_list_fw_rules
 from .delete_fw_rule import ssh_delete_fw_rule
 from .reboot_server import ssh_reboot_server
 from .shutdown_server import ssh_shutdown_server
 from .kill_process import ssh_kill_process
 from .logout_user import ssh_logout_user
-from .list_processes import ssh_list_processes
-from .get_disk_usage import get_disk_usage
-from .get_memory_usage import get_memory_usage
-from .get_file import ssh_get_file
-from .put_file import ssh_put_file
+from .list_processes import ListProcessesSummary, ssh_list_processes
+from .get_disk_usage import GetDiskUsageSummary, get_disk_usage
+from .get_memory_usage import GetMemoryUsageSummary, get_memory_usage
+from .get_file import GetFileSummary, ssh_get_file
+from .put_file import PutFileSummary, ssh_put_file
 
 
 def register_actions(app: App) -> App:
@@ -46,6 +46,7 @@ def register_actions(app: App) -> App:
         description="Lists all the network connections. Requires root privileges. Requires netstat to be installed",
         action_type="investigate",
         render_as="table",
+        summary_type=ListConnectionsSummary,
         verbose="Executes the following command<br><code>sudo -S netstat -etnp</code><br>On OS X the following command is executed instead<br><code>sudo -S  lsof -nP -i</code><br>Note that the name of the command in the output is limited to 9 characters.",
     )
 
@@ -65,6 +66,7 @@ def register_actions(app: App) -> App:
         description="Lists the rules in iptables. Requires root privileges. Not supported on OS X",
         action_type="investigate",
         render_as="table",
+        summary_type=ListFirewallRulesSummary,
         verbose="Executes the following command<br><code>sudo -S iptables -L &lt;CHAIN&gt; --line-numbers -n</code><br>Only iptables is supported.",
     )
 
@@ -124,6 +126,7 @@ def register_actions(app: App) -> App:
         description="List processes on endpoint",
         action_type="investigate",
         render_as="table",
+        summary_type=ListProcessesSummary,
         verbose="Executes the following command<br><code>ps c -Ao user,uid,pid,ppid,stime,command</code>",
     )
 
@@ -133,6 +136,7 @@ def register_actions(app: App) -> App:
         description="Retrieve disk usage from endpoint",
         action_type="investigate",
         render_as="table",
+        summary_type=GetDiskUsageSummary,
     )
 
     app.register_action(
@@ -141,6 +145,7 @@ def register_actions(app: App) -> App:
         description="Retrieve memory usage from endpoint",
         action_type="investigate",
         render_as="table",
+        summary_type=GetMemoryUsageSummary,
     )
 
     app.register_action(
@@ -149,6 +154,7 @@ def register_actions(app: App) -> App:
         description="Retrieve a file from the endpoint and save it to the vault",
         action_type="investigate",
         render_as="table",
+        summary_type=GetFileSummary,
         verbose="The file path needs to be an absolute path. For example, <b>/home/USER/file.tgz</b> instead of <b>~/file.tgz</b>.",
     )
 
@@ -159,6 +165,7 @@ def register_actions(app: App) -> App:
         action_type="generic",
         render_as="table",
         read_only=False,
+        summary_type=PutFileSummary,
         verbose="The file path needs to be an absolute path. For example, <b>/home/USER/</b> instead of <b>~/USER</b>.",
     )
     return app

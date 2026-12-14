@@ -36,16 +36,24 @@ class ListProcessesParams(Params):
 
 
 class ProcessesOutput(ActionOutput):
-    command: str = OutputField(example_values=["systemd"])
-    pid: str = OutputField(cef_types=["pid"], example_values=["12345"])
-    ppid: str = OutputField(cef_types=["pid"], example_values=["2"])
-    stime: str = OutputField(example_values=["05:00"])
-    uid: str = OutputField(example_values=["0"])
-    user: str = OutputField(cef_types=["user name"], example_values=["testuser"])
+    command: str = OutputField(example_values=["systemd"], column_name="Name")
+    pid: str = OutputField(
+        cef_types=["pid"], example_values=["12345"], column_name="PID"
+    )
+    ppid: str = OutputField(cef_types=["pid"], example_values=["2"], column_name="PPID")
+    stime: str = OutputField(example_values=["05:00"], column_name="Process Start Time")
+    user: str = OutputField(
+        cef_types=["user name"], example_values=["testuser"], column_name="User"
+    )
+    uid: str = OutputField(example_values=["0"], column_name="UID")
 
 
 class ListProcessesOutput(ActionOutput):
     processes: list[ProcessesOutput]
+
+
+class ListProcessesSummary(ActionOutput):
+    total_processes: int = OutputField(example_values=[1])
 
 
 def ssh_list_processes(
@@ -98,7 +106,7 @@ def ssh_list_processes(
             f"Could not parse output of command '{command}'",
             param,
         )
-    result = ActionResult(True, "", param)
-    result.add_data({"processes": processes})
-    result.set_summary({"total_processes": len(processes)})
-    return result
+    soar.set_summary(ListProcessesSummary(total_processes=len(processes)))
+    return ListProcessesOutput(
+        processes=[ProcessesOutput(**process) for process in processes]
+    )

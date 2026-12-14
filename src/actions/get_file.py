@@ -17,7 +17,7 @@ from ..client import SSHFailure
 from ..client import connected_client
 from pathlib import Path
 from soar_sdk.abstract import SOARClient
-from soar_sdk.action_results import ActionResult, PermissiveActionOutput
+from soar_sdk.action_results import ActionOutput, ActionResult, OutputField
 from soar_sdk.params import Param
 from soar_sdk.params import Params
 
@@ -38,13 +38,19 @@ class GetFileParams(Params):
     )
 
 
-class GetFileOutput(PermissiveActionOutput):
-    """Preserve the legacy file transfer summary from the ActionResult handler."""
+class GetFileOutput(ActionOutput):
+    """The legacy get-file action has no data rows."""
+
+
+class GetFileSummary(ActionOutput):
+    vault_id: str = OutputField(column_name="Vault ID")
+    name: str
+    size: int
 
 
 def ssh_get_file(
     params: GetFileParams, soar: SOARClient, asset: Asset
-) -> GetFileOutput:
+) -> list[GetFileOutput]:
     file_name = Path(params.file_path).name
     vault_path = str(Path(soar.vault.get_vault_tmp_dir()) / file_name)
     try:
@@ -70,12 +76,6 @@ def ssh_get_file(
         return ActionResult(
             False, f"Failed to add file to vault: {error}", params.model_dump()
         )
-    result = ActionResult(True, "Transferred file", params.model_dump())
-    result.set_summary(
-        {
-            "vault_id": vault_id,
-            "name": file_name,
-            "size": file_size,
-        }
-    )
-    return result
+    soar.set_message("Transferred file")
+    soar.set_summary(GetFileSummary(vault_id=vault_id, name=file_name, size=file_size))
+    return []

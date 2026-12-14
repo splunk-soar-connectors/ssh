@@ -42,17 +42,25 @@ class ListFirewallRulesParams(Params):
 
 
 class RulesOutput(ActionOutput):
-    chain: str = OutputField(example_values=["INPUT"])
-    destination: str = OutputField(example_values=["0.0.0.0/0"])
-    num: str = OutputField(example_values=["1"])
-    options: str = OutputField(example_values=["ctstate RELATED,ESTABLISHED"])
-    protocol: str = OutputField(example_values=["tcp"])
-    source: str = OutputField(example_values=["0.0.0.0/0"])
-    target: str = OutputField(example_values=["DOCKER"])
+    chain: str = OutputField(example_values=["INPUT"], column_name="Chain")
+    num: str = OutputField(example_values=["1"], column_name="Number")
+    target: str = OutputField(example_values=["DOCKER"], column_name="Target")
+    protocol: str = OutputField(example_values=["tcp"], column_name="Protocol")
+    source: str = OutputField(example_values=["0.0.0.0/0"], column_name="Source")
+    destination: str = OutputField(
+        example_values=["0.0.0.0/0"], column_name="Destination"
+    )
+    options: str = OutputField(
+        example_values=["ctstate RELATED,ESTABLISHED"], column_name="Options"
+    )
 
 
 class ListFirewallRulesOutput(ActionOutput):
     rules: list[RulesOutput]
+
+
+class ListFirewallRulesSummary(ActionOutput):
+    exit_status: int = OutputField(example_values=[0])
 
 
 def ssh_list_fw_rules(
@@ -111,14 +119,9 @@ def ssh_list_fw_rules(
     rules = _parse_firewall_rules(
         output, params.protocol or "", str(int(params.port)) if params.port else ""
     )
-    result = ActionResult(
-        True,
-        "Command successfully executed and shell returned no errors",
-        params.model_dump(),
-    )
-    result.add_data({"rules": rules})
-    result.set_summary({"exit_status": exit_status})
-    return result
+    soar.set_message("Command successfully executed and shell returned no errors")
+    soar.set_summary(ListFirewallRulesSummary(exit_status=exit_status))
+    return ListFirewallRulesOutput(rules=[RulesOutput(**rule) for rule in rules])
 
 
 def _parse_firewall_rules(

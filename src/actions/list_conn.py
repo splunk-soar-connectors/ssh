@@ -48,22 +48,36 @@ class ListConnectionsParams(Params):
 
 
 class ConnectionsOutput(ActionOutput):
-    cmd: str = OutputField(example_values=["sshd:"])
+    cmd: str = OutputField(example_values=["sshd:"], column_name="Name")
+    pid: str = OutputField(
+        cef_types=["pid"], example_values=["17903"], column_name="PID"
+    )
+    local_ip: str = OutputField(
+        cef_types=["ip"], example_values=["10.1.16.18"], column_name="Local IP"
+    )
+    local_port: str = OutputField(
+        cef_types=["port"], example_values=["8888"], column_name="Local Port"
+    )
+    remote_ip: str = OutputField(
+        cef_types=["ip"], example_values=["10.1.19.21"], column_name="Remote IP"
+    )
+    remote_port: str = OutputField(
+        cef_types=["port"], example_values=["52678"], column_name="Remote Port"
+    )
+    state: str = OutputField(example_values=["ESTABLISHED"], column_name="State")
+    uid: str = OutputField(example_values=["0"], column_name="User")
     inode: str = OutputField(example_values=["159395"])
-    local_ip: str = OutputField(cef_types=["ip"], example_values=["10.1.16.18"])
-    local_port: str = OutputField(cef_types=["port"], example_values=["8888"])
-    pid: str = OutputField(cef_types=["pid"], example_values=["17903"])
     protocol: str = OutputField(example_values=["tcp"])
     rec_q: str = OutputField(example_values=["0"])
-    remote_ip: str = OutputField(cef_types=["ip"], example_values=["10.1.19.21"])
-    remote_port: str = OutputField(cef_types=["port"], example_values=["52678"])
     send_q: str = OutputField(example_values=["0"])
-    state: str = OutputField(example_values=["ESTABLISHED"])
-    uid: str = OutputField(example_values=["0"])
 
 
 class ListConnectionsOutput(ActionOutput):
     connections: list[ConnectionsOutput]
+
+
+class ListConnectionsSummary(ActionOutput):
+    exit_status: int = OutputField(example_values=[0])
 
 
 def ssh_list_conn(
@@ -126,14 +140,11 @@ def ssh_list_conn(
         if system.strip() == "Darwin"
         else _parse_connections_linux(output, params)
     )
-    result = ActionResult(
-        True,
-        "Command successfully executed and shell returned no errors",
-        params.model_dump(),
+    soar.set_message("Command successfully executed and shell returned no errors")
+    soar.set_summary(ListConnectionsSummary(exit_status=exit_status))
+    return ListConnectionsOutput(
+        connections=[ConnectionsOutput(**connection) for connection in connections]
     )
-    result.add_data({"connections": connections})
-    result.set_summary({"exit_status": exit_status})
-    return result
 
 
 def _parse_address(value: str) -> tuple[str, str]:

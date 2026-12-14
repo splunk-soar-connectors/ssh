@@ -16,7 +16,7 @@ from ..asset import Asset
 from ..client import SSHFailure
 from ..client import connected_client
 from soar_sdk.abstract import SOARClient
-from soar_sdk.action_results import ActionResult, PermissiveActionOutput
+from soar_sdk.action_results import ActionOutput, ActionResult, OutputField
 from soar_sdk.params import Param
 from soar_sdk.params import Params
 
@@ -28,7 +28,10 @@ class PutFileParams(Params):
         cef_types=["ip", "host name"],
     )
     vault_id: str = Param(
-        description="Vault ID of file", primary=True, cef_types=["vault id"]
+        description="Vault ID of file",
+        primary=True,
+        cef_types=["vault id"],
+        column_name="Vault ID",
     )
     file_destination: str = Param(
         description="File destination path (exclude filename)",
@@ -40,13 +43,17 @@ class PutFileParams(Params):
     )
 
 
-class PutFileOutput(PermissiveActionOutput):
-    """Preserve the legacy summary returned by the ActionResult handler."""
+class PutFileOutput(ActionOutput):
+    """The legacy put-file action has no data rows."""
+
+
+class PutFileSummary(ActionOutput):
+    file_sent: str = OutputField(column_name="File Transferred")
 
 
 def ssh_put_file(
     params: PutFileParams, soar: SOARClient, asset: Asset
-) -> PutFileOutput:
+) -> list[PutFileOutput]:
     param = params.model_dump()
     try:
         attachments = soar.vault.get_attachment(vault_id=params.vault_id)
@@ -82,6 +89,5 @@ def ssh_put_file(
         )
     except Exception as error:
         return ActionResult(False, f"Error putting file. {error}", param)
-    result = ActionResult(True, "", param)
-    result.set_summary({"file_sent": destination})
-    return result
+    soar.set_summary(PutFileSummary(file_sent=destination))
+    return []

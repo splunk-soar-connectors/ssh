@@ -16,7 +16,7 @@ from ..asset import Asset
 from ..client import SSHFailure, connected_client, run_command
 from ._io_utils import _parse_generic
 from soar_sdk.abstract import SOARClient
-from soar_sdk.action_results import ActionResult, PermissiveActionOutput
+from soar_sdk.action_results import ActionOutput, ActionResult, OutputField
 from soar_sdk.params import Param
 from soar_sdk.params import Params
 
@@ -32,8 +32,28 @@ class GetDiskUsageParams(Params):
     )
 
 
-class GetDiskUsageOutput(PermissiveActionOutput):
-    """Keep the legacy nested row output while leaving its schema undeclared."""
+class DiskUsageRowOutput(ActionOutput):
+    mounted_on: str = OutputField(alias="Mounted on", column_name="Mount Point")
+    filesystem: str = OutputField(
+        alias="Filesystem",
+        example_values=["/dev/mapper/centos-root"],
+        column_name="Filesystem",
+    )
+    use_percent: str = OutputField(alias="Use%", column_name="Use%")
+    used: str = OutputField(alias="Used", example_values=["7.2G"], column_name="Used")
+    available: str = OutputField(
+        alias="Avail", example_values=["43G"], column_name="Avail"
+    )
+    size: str = OutputField(alias="Size", example_values=["50G"], column_name="Size")
+    raw: str = OutputField(example_values=["/dev/mapper/centos-root 50G 7.2G 43G 15 /"])
+
+
+class GetDiskUsageOutput(ActionOutput):
+    rows: list[DiskUsageRowOutput]
+
+
+class GetDiskUsageSummary(ActionOutput):
+    exit_status: int = OutputField(example_values=[0])
 
 
 def get_disk_usage(
@@ -68,7 +88,6 @@ def get_disk_usage(
         output.replace("%", ""),
         ["Filesystem", "Size", "Used", "Avail", "Use%", "Mounted on"],
     )
-    result = ActionResult(True, "Successfully executed command", param)
-    result.add_data(rows)
-    result.set_summary({"exit_status": exit_status})
-    return result
+    soar.set_message("Successfully executed command")
+    soar.set_summary(GetDiskUsageSummary(exit_status=exit_status))
+    return GetDiskUsageOutput(rows=[DiskUsageRowOutput(**row) for row in rows])

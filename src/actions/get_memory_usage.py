@@ -16,7 +16,7 @@ from ..asset import Asset
 from ..client import SSHFailure, connected_client, run_command
 from ._io_utils import _parse_generic
 from soar_sdk.abstract import SOARClient
-from soar_sdk.action_results import ActionResult, PermissiveActionOutput
+from soar_sdk.action_results import ActionOutput, ActionResult, OutputField
 from soar_sdk.params import Param
 from soar_sdk.params import Params
 
@@ -26,14 +26,38 @@ class GetMemoryUsageParams(Params):
         description="Hostname/IP to execute command on",
         primary=True,
         cef_types=["ip", "host name"],
+        column_name="IP/Hostname",
     )
     ssh_host_key: str | None = Param(
         description="Expected SSH server public host key in OpenSSH format; overrides the asset value when supplied"
     )
 
 
-class GetMemoryUsageOutput(PermissiveActionOutput):
-    """Keep the legacy nested row output while leaving its schema undeclared."""
+class MemoryUsageRowOutput(ActionOutput):
+    type: str = OutputField(alias="Type", column_name="Type")
+    total: str = OutputField(
+        alias="Total", example_values=["5.7G"], column_name="Total"
+    )
+    used: str = OutputField(alias="Used", example_values=["1.9G"], column_name="Used")
+    free: str = OutputField(alias="Free", example_values=["1.1G"], column_name="Free")
+    shared: str = OutputField(
+        alias="Shared", example_values=["306M"], column_name="Shared"
+    )
+    buffer_cache: str = OutputField(
+        alias="Buff/Cache", example_values=["2.7G"], column_name="Buff/Cache"
+    )
+    available: str = OutputField(
+        alias="Available", example_values=["3.1G"], column_name="Available"
+    )
+    raw: str = OutputField(example_values=["Mem: 5.7G 1.9G 1.1G 306M 2.7G 3.1G"])
+
+
+class GetMemoryUsageOutput(ActionOutput):
+    rows: list[MemoryUsageRowOutput]
+
+
+class GetMemoryUsageSummary(ActionOutput):
+    exit_status: int = OutputField(example_values=[0])
 
 
 def get_memory_usage(
@@ -78,7 +102,6 @@ def get_memory_usage(
             "Available",
         ],
     )
-    result = ActionResult(True, "Successfully executed command", param)
-    result.add_data(rows)
-    result.set_summary({"exit_status": exit_status})
-    return result
+    soar.set_message("Successfully executed command")
+    soar.set_summary(GetMemoryUsageSummary(exit_status=exit_status))
+    return GetMemoryUsageOutput(rows=[MemoryUsageRowOutput(**row) for row in rows])
