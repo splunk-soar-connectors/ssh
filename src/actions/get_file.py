@@ -43,6 +43,9 @@ class GetFileOutput(ActionOutput):
 
 
 class GetFileSummary(ActionOutput):
+    result_message: str = OutputField(
+        example_values=["Transferred file"], column_name="Result Message"
+    )
     vault_id: str = OutputField(column_name="Vault ID")
     name: str
     size: int
@@ -76,6 +79,14 @@ def ssh_get_file(
         return ActionResult(
             False, f"Failed to add file to vault: {error}", params.model_dump()
         )
-    soar.set_message("Transferred file")
-    soar.set_summary(GetFileSummary(vault_id=vault_id, name=file_name, size=file_size))
+    message = "Transferred file"
+    soar.set_message(message)
+    soar.set_summary(
+        GetFileSummary(
+            result_message=message,
+            vault_id=vault_id,
+            name=file_name,
+            size=file_size,
+        )
+    )
     return []

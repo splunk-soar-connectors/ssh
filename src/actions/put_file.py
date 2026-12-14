@@ -49,6 +49,10 @@ class PutFileOutput(ActionOutput):
 
 class PutFileSummary(ActionOutput):
     file_sent: str = OutputField(column_name="File Transferred")
+    result_message: str = OutputField(
+        example_values=["File sent: /home/testuser/file.csv"],
+        column_name="Result Message",
+    )
 
 
 def ssh_put_file(
@@ -89,5 +93,7 @@ def ssh_put_file(
         )
     except Exception as error:
         return ActionResult(False, f"Error putting file. {error}", param)
-    soar.set_summary(PutFileSummary(file_sent=destination))
+    message = f"File sent: {destination}"
+    soar.set_message(message)
+    soar.set_summary(PutFileSummary(file_sent=destination, result_message=message))
     return []

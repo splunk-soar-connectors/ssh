@@ -26,7 +26,6 @@ class GetMemoryUsageParams(Params):
         description="Hostname/IP to execute command on",
         primary=True,
         cef_types=["ip", "host name"],
-        column_name="IP/Hostname",
     )
     ssh_host_key: str | None = Param(
         description="Expected SSH server public host key in OpenSSH format; overrides the asset value when supplied"
@@ -35,19 +34,20 @@ class GetMemoryUsageParams(Params):
 
 class MemoryUsageRowOutput(ActionOutput):
     type: str = OutputField(alias="Type", column_name="Type")
-    total: str = OutputField(
-        alias="Total", example_values=["5.7G"], column_name="Total"
+    ip_hostname: str = OutputField(column_name="IP/Hostname")
+    available: str = OutputField(
+        alias="Available", example_values=["3.1G"], column_name="Available"
     )
     used: str = OutputField(alias="Used", example_values=["1.9G"], column_name="Used")
     free: str = OutputField(alias="Free", example_values=["1.1G"], column_name="Free")
-    shared: str = OutputField(
-        alias="Shared", example_values=["306M"], column_name="Shared"
-    )
     buffer_cache: str = OutputField(
         alias="Buff/Cache", example_values=["2.7G"], column_name="Buff/Cache"
     )
-    available: str = OutputField(
-        alias="Available", example_values=["3.1G"], column_name="Available"
+    shared: str = OutputField(
+        alias="Shared", example_values=["306M"], column_name="Shared"
+    )
+    total: str = OutputField(
+        alias="Total", example_values=["5.7G"], column_name="Total"
     )
     raw: str = OutputField(example_values=["Mem: 5.7G 1.9G 1.1G 306M 2.7G 3.1G"])
 
@@ -58,6 +58,10 @@ class GetMemoryUsageOutput(ActionOutput):
 
 class GetMemoryUsageSummary(ActionOutput):
     exit_status: int = OutputField(example_values=[0])
+    result_message: str = OutputField(
+        example_values=["Successfully executed command"],
+        column_name="Result Message",
+    )
 
 
 def get_memory_usage(
@@ -102,6 +106,13 @@ def get_memory_usage(
             "Available",
         ],
     )
-    soar.set_message("Successfully executed command")
-    soar.set_summary(GetMemoryUsageSummary(exit_status=exit_status))
-    return GetMemoryUsageOutput(rows=[MemoryUsageRowOutput(**row) for row in rows])
+    message = "Successfully executed command"
+    soar.set_message(message)
+    soar.set_summary(
+        GetMemoryUsageSummary(exit_status=exit_status, result_message=message)
+    )
+    return GetMemoryUsageOutput(
+        rows=[
+            MemoryUsageRowOutput(ip_hostname=params.ip_hostname, **row) for row in rows
+        ]
+    )

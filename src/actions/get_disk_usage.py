@@ -54,6 +54,10 @@ class GetDiskUsageOutput(ActionOutput):
 
 class GetDiskUsageSummary(ActionOutput):
     exit_status: int = OutputField(example_values=[0])
+    result_message: str = OutputField(
+        example_values=["Successfully executed command"],
+        column_name="Result Message",
+    )
 
 
 def get_disk_usage(
@@ -88,6 +92,9 @@ def get_disk_usage(
         output.replace("%", ""),
         ["Filesystem", "Size", "Used", "Avail", "Use%", "Mounted on"],
     )
-    soar.set_message("Successfully executed command")
-    soar.set_summary(GetDiskUsageSummary(exit_status=exit_status))
+    message = "Successfully executed command"
+    soar.set_message(message)
+    soar.set_summary(
+        GetDiskUsageSummary(exit_status=exit_status, result_message=message)
+    )
     return GetDiskUsageOutput(rows=[DiskUsageRowOutput(**row) for row in rows])
