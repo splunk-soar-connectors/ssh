@@ -32,9 +32,13 @@ def configure_host_key_verification(client, server, asset_key, action_key=None):
         if not isinstance(expected_key, str) or "\n" in expected_key or "\r" in expected_key:
             raise ValueError("Expected one public host key")
         key_type, key_data, *_comment = expected_key.split()
-        host_key = paramiko.PKey.from_type_string(key_type, base64.b64decode(key_data, validate=True))
+        host_key = paramiko.PKey.from_type_string(
+            key_type, base64.b64decode(key_data, validate=True)
+        )
     except Exception as e:
-        raise ValueError("Invalid ssh_host_key. Use OpenSSH public-key format: <key-type> <base64-key> [comment]") from e
+        raise ValueError(
+            "Invalid ssh_host_key. Use OpenSSH public-key format: <key-type> <base64-key> [comment]"
+        ) from e
 
     client.get_host_keys().add(server, host_key.get_name(), host_key)
     client.set_missing_host_key_policy(paramiko.RejectPolicy())
@@ -54,14 +58,18 @@ def quote_iptables_chain(value):
     if len(value.encode()) >= 29:
         raise ValueError("Invalid chain. Chain names must be at most 28 bytes")
     if value[0] in {"-", "!"} or any(character.isspace() for character in value):
-        raise ValueError("Invalid chain. Chain names cannot start with '-' or '!' or contain whitespace")
+        raise ValueError(
+            "Invalid chain. Chain names cannot start with '-' or '!' or contain whitespace"
+        )
     return shlex.quote(value)
 
 
 def validate_iptables_protocol(value):
     """Return an allowlisted iptables protocol."""
     if not isinstance(value, str) or value.strip().lower() not in IPTABLES_PROTOCOLS:
-        raise ValueError("Invalid protocol. Use one of: ah, all, esp, icmp, sctp, tcp, udp, udplite")
+        raise ValueError(
+            "Invalid protocol. Use one of: ah, all, esp, icmp, sctp, tcp, udp, udplite"
+        )
     return value.strip().lower()
 
 

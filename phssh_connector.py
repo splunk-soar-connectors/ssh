@@ -94,16 +94,24 @@ class SshConnector(BaseConnector):
         if parameter is not None:
             try:
                 if not float(parameter).is_integer():
-                    return action_result.set_status(phantom.APP_ERROR, SSH_VALID_INT_MSG.format(param=key)), None
+                    return action_result.set_status(
+                        phantom.APP_ERROR, SSH_VALID_INT_MSG.format(param=key)
+                    ), None
 
                 parameter = int(parameter)
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, SSH_VALID_INT_MSG.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, SSH_VALID_INT_MSG.format(param=key)
+                ), None
 
             if parameter < 0:
-                return action_result.set_status(phantom.APP_ERROR, SSH_NON_NEG_INT_MSG.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, SSH_NON_NEG_INT_MSG.format(param=key)
+                ), None
             if not allow_zero and parameter == 0:
-                return action_result.set_status(phantom.APP_ERROR, SSH_NON_NEG_NON_ZERO_INT_MSG.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, SSH_NON_NEG_NON_ZERO_INT_MSG.format(param=key)
+                ), None
 
         return phantom.APP_SUCCESS, parameter
 
@@ -138,7 +146,9 @@ class SshConnector(BaseConnector):
         self.debug_print(f"PARAMIKO VERSION. {paramiko.__version__}")
 
         if self._rsa_key_file is None and self._password is None:
-            return action_result.set_status(phantom.APP_ERROR, SSH_PWD_OR_RSA_KEY_NOT_SPECIFIED_MSG_ERR)
+            return action_result.set_status(
+                phantom.APP_ERROR, SSH_PWD_OR_RSA_KEY_NOT_SPECIFIED_MSG_ERR
+            )
 
         if self._rsa_key_file:
             try:
@@ -157,13 +167,17 @@ class SshConnector(BaseConnector):
 
             except Exception as e:
                 err = self._get_error_message_from_exception(e)
-                return action_result.set_status(phantom.APP_ERROR, f"{SSH_CONNECTIVITY_FAILED_ERR}. {err}")
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"{SSH_CONNECTIVITY_FAILED_ERR}. {err}"
+                )
         else:
             key = None
 
         self._ssh_client = paramiko.SSHClient()
         try:
-            configure_host_key_verification(self._ssh_client, server, self._ssh_host_key, ssh_host_key)
+            configure_host_key_verification(
+                self._ssh_client, server, self._ssh_host_key, ssh_host_key
+            )
         except ValueError as e:
             return action_result.set_status(phantom.APP_ERROR, str(e))
 
@@ -202,7 +216,9 @@ class SshConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR, error_msg)
         except Exception as e:
             err = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, f"{SSH_CONNECTIVITY_FAILED_ERR}. {err}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"{SSH_CONNECTIVITY_FAILED_ERR}. {err}"
+            )
 
         return phantom.APP_SUCCESS
 
@@ -240,10 +256,20 @@ class SshConnector(BaseConnector):
                 return action_result.get_status(), output, exit_status
         except Exception as e:
             err = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, f"{SSH_SHELL_SEND_COMMAND_ERR.format(command)}. {err}"), None, None
+            return (
+                action_result.set_status(
+                    phantom.APP_ERROR, f"{SSH_SHELL_SEND_COMMAND_ERR.format(command)}. {err}"
+                ),
+                None,
+                None,
+            )
 
         self.debug_print("Command executed successfully")
-        return action_result.set_status(phantom.APP_SUCCESS, SSH_SUCCESS_CMD_EXEC), output, exit_status
+        return (
+            action_result.set_status(phantom.APP_SUCCESS, SSH_SUCCESS_CMD_EXEC),
+            output,
+            exit_status,
+        )
 
     def _get_output(self, action_result, timeout, passwd, suppress):
         sendpw = True
@@ -270,7 +296,9 @@ class SshConnector(BaseConnector):
                             pass
                         sendpw = False
                 # Exit status AND nothing left in output
-                elif self._shell_channel.exit_status_ready() and not self._shell_channel.recv_ready():
+                elif (
+                    self._shell_channel.exit_status_ready() and not self._shell_channel.recv_ready()
+                ):
                     break
                 else:
                     time.sleep(1)
@@ -281,7 +309,11 @@ class SshConnector(BaseConnector):
             err = self._get_error_message_from_exception(e)
             return action_result.set_status(phantom.APP_ERROR, err), "", None
 
-        return action_result.set_status(phantom.APP_SUCCESS), output, self._shell_channel.recv_exit_status()
+        return (
+            action_result.set_status(phantom.APP_SUCCESS),
+            output,
+            self._shell_channel.recv_exit_status(),
+        )
 
     def _clean_stdout(self, stdout, passwd):
         if stdout is None:
@@ -290,7 +322,11 @@ class SshConnector(BaseConnector):
         try:
             lines = []
             for index, line in enumerate(stdout.splitlines()):
-                if (passwd and passwd in line) or ("[sudo] password for" in line) or (self._powerbroker and "Password:" in line):
+                if (
+                    (passwd and passwd in line)
+                    or ("[sudo] password for" in line)
+                    or (self._powerbroker and "Password:" in line)
+                ):
                     if passwd and passwd in line:
                         self.debug_print(f"Password found at index: {index}")
                     continue
@@ -322,7 +358,9 @@ class SshConnector(BaseConnector):
         try:
             endpoint = self.get_config()[SSH_JSON_DEVICE]
         except Exception:
-            return action_result.set_status(phantom.APP_ERROR, SSH_HOSTNAME_OR_IP_NOT_SPECIFIED_MSG_ERR)
+            return action_result.set_status(
+                phantom.APP_ERROR, SSH_HOSTNAME_OR_IP_NOT_SPECIFIED_MSG_ERR
+            )
 
         status_code = self._start_connection(action_result, endpoint, param.get(SSH_JSON_HOST_KEY))
         if phantom.is_fail(status_code):
@@ -333,7 +371,9 @@ class SshConnector(BaseConnector):
 
         # Get Linux Distribution
         cmd = "uname -a"
-        status_code, stdout, exit_status = self._send_command(cmd, action_result, suppress=True, timeout=self._timeout)
+        status_code, stdout, exit_status = self._send_command(
+            cmd, action_result, suppress=True, timeout=self._timeout
+        )
 
         # Couldn't send command
         if phantom.is_fail(status_code):
@@ -367,26 +407,39 @@ class SshConnector(BaseConnector):
         # integer validation for 'timeout' action parameter
         timeout = param.get(SSH_JSON_TIMEOUT)
         if timeout is not None:
-            ret_val, timeout = self._validate_integer(action_result, timeout, SSH_JSON_TIMEOUT, False)
+            ret_val, timeout = self._validate_integer(
+                action_result, timeout, SSH_JSON_TIMEOUT, False
+            )
             if phantom.is_fail(ret_val):
                 timeout = self._timeout
-                self.debug_print(f"Invalid value provided in the timeout parameter of the execute program action. {SSH_ASSET_TIMEOUT_MSG}")
+                self.debug_print(
+                    f"Invalid value provided in the timeout parameter of the execute program action. {SSH_ASSET_TIMEOUT_MSG}"
+                )
         else:
             timeout = self._timeout
-            self.debug_print(f"No value found in the timeout parameter of the execute program action. {SSH_ASSET_TIMEOUT_MSG}")
+            self.debug_print(
+                f"No value found in the timeout parameter of the execute program action. {SSH_ASSET_TIMEOUT_MSG}"
+            )
 
         script_file = param.get(SSH_JSON_SCRIPT_FILE)
         if script_file:
             try:
-                success, message, vault_meta_info = ph_rules.vault_info(container_id=self.get_container_id(), vault_id=script_file)
+                success, message, vault_meta_info = ph_rules.vault_info(
+                    container_id=self.get_container_id(), vault_id=script_file
+                )
                 vault_meta_info = list(vault_meta_info or [])
                 if not success or not vault_meta_info:
                     error_msg = f" Error Details: {unquote(message)}" if message else ""
-                    return action_result.set_status(phantom.APP_ERROR, f"{SSH_UNABLE_TO_RETREIVE_VAULT_ITEM_MSG_ERR}.{error_msg}")
+                    return action_result.set_status(
+                        phantom.APP_ERROR,
+                        f"{SSH_UNABLE_TO_RETREIVE_VAULT_ITEM_MSG_ERR}.{error_msg}",
+                    )
 
                 vault_path = vault_meta_info[0].get("path")
                 if not vault_path:
-                    return action_result.set_status(phantom.APP_ERROR, SSH_UNABLE_TO_RETREIVE_VAULT_ITEM_MSG_ERR)
+                    return action_result.set_status(
+                        phantom.APP_ERROR, SSH_UNABLE_TO_RETREIVE_VAULT_ITEM_MSG_ERR
+                    )
 
                 with open(vault_path) as f:
                     cmd = f.read()
@@ -397,10 +450,14 @@ class SshConnector(BaseConnector):
         else:
             cmd = param.get(SSH_JSON_CMD)
             if not cmd:
-                return action_result.set_status(phantom.APP_ERROR, SSH_COMMAND_OR_SCRIPT_FILE_NOT_PROVIDED_MSG_ERR)
+                return action_result.set_status(
+                    phantom.APP_ERROR, SSH_COMMAND_OR_SCRIPT_FILE_NOT_PROVIDED_MSG_ERR
+                )
 
         # Command needs to be run as root
-        if not self._root and (cmd.split()[0] == "sudo" or (self._powerbroker and cmd.split()[0] == "pbrun")):
+        if not self._root and (
+            cmd.split()[0] == "sudo" or (self._powerbroker and cmd.split()[0] == "pbrun")
+        ):
             passwd = self._password
             if passwd is None:
                 return action_result.set_status(phantom.APP_ERROR, SSH_NEED_PW_FOR_ROOT_ERR)
@@ -408,7 +465,9 @@ class SshConnector(BaseConnector):
             passwd = ""
 
         self.debug_print("Sending command for execution")
-        status_code, stdout, exit_status = self._send_command(cmd, action_result, passwd=passwd, timeout=timeout)
+        status_code, stdout, exit_status = self._send_command(
+            cmd, action_result, passwd=passwd, timeout=timeout
+        )
 
         # If command failed to send
         if phantom.is_fail(status_code):
@@ -438,7 +497,9 @@ class SshConnector(BaseConnector):
         if not root and passwd is None:
             return action_result.set_status(phantom.APP_ERROR, SSH_NEED_PW_FOR_ROOT_ERR)
 
-        status_code, stdout, exit_status = self._send_command(cmd, action_result, passwd=passwd, timeout=self._timeout)
+        status_code, stdout, exit_status = self._send_command(
+            cmd, action_result, passwd=passwd, timeout=self._timeout
+        )
 
         # If command failed to send
         if phantom.is_fail(status_code):
@@ -446,7 +507,10 @@ class SshConnector(BaseConnector):
 
         # no exit status code is returned, in case the server is successfully rebooted
         if exit_status == -1:
-            action_result.set_status(phantom.APP_SUCCESS, f"Exit status: {exit_status}. {SSH_VERIFY_LAST_REBOOT_TIME_MSG}")
+            action_result.set_status(
+                phantom.APP_SUCCESS,
+                f"Exit status: {exit_status}. {SSH_VERIFY_LAST_REBOOT_TIME_MSG}",
+            )
             d = {"output": stdout}
         # Shell returned an error
         elif exit_status:
@@ -479,7 +543,9 @@ class SshConnector(BaseConnector):
         if not root and passwd is None:
             return action_result.set_status(phantom.APP_ERROR, SSH_NEED_PW_FOR_ROOT_ERR)
 
-        status_code, stdout, exit_status = self._send_command(cmd, action_result, passwd=passwd, timeout=self._timeout)
+        status_code, stdout, exit_status = self._send_command(
+            cmd, action_result, passwd=passwd, timeout=self._timeout
+        )
 
         # If command failed to send
         if phantom.is_fail(status_code):
@@ -492,9 +558,13 @@ class SshConnector(BaseConnector):
             d = {"output": SSH_SHELL_NO_ERR}
             action_result.add_data(d)
             action_result.update_summary({"exit_status": exit_status})
-            return action_result.set_status(phantom.APP_SUCCESS, f"{SSH_ENDPOINT_SHUTDOWN_MSG}. {SSH_SUCCESS_CMD_SUCCESS}")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, f"{SSH_ENDPOINT_SHUTDOWN_MSG}. {SSH_SUCCESS_CMD_SUCCESS}"
+            )
 
-        action_result = self._output_for_exit_status(action_result, exit_status, stdout, SSH_SHELL_NO_ERR)
+        action_result = self._output_for_exit_status(
+            action_result, exit_status, stdout, SSH_SHELL_NO_ERR
+        )
 
         return action_result.get_status()
 
@@ -515,7 +585,9 @@ class SshConnector(BaseConnector):
         fuser = "" if self.OS_TYPE == OS_MAC else ":32"
         cmd = f"ps c -Ao user{fuser},uid,pid,ppid,stime,command"
 
-        status_code, stdout, exit_status = self._send_command(cmd, action_result, timeout=self._timeout)
+        status_code, stdout, exit_status = self._send_command(
+            cmd, action_result, timeout=self._timeout
+        )
 
         if phantom.is_fail(status_code):
             return action_result.get_status()
@@ -553,7 +625,9 @@ class SshConnector(BaseConnector):
             # result.set_status(phantom.APP_SUCCESS, SSH_SUCCESS_CMD_SUCCESS)
             action_result.set_status(phantom.APP_SUCCESS)
         except Exception:
-            action_result.set_status(phantom.APP_ERROR, SSH_UNABLE_TO_PARSE_OUTPUT_OF_CMD.format(cmd))
+            action_result.set_status(
+                phantom.APP_ERROR, SSH_UNABLE_TO_PARSE_OUTPUT_OF_CMD.format(cmd)
+            )
 
         return action_result
 
@@ -581,12 +655,16 @@ class SshConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR, SSH_NEED_PW_FOR_ROOT_ERR)
         cmd = f"sudo -S kill -SIGKILL {pid}"
 
-        status_code, stdout, exit_status = self._send_command(cmd, action_result, passwd=passwd, timeout=self._timeout)
+        status_code, stdout, exit_status = self._send_command(
+            cmd, action_result, passwd=passwd, timeout=self._timeout
+        )
 
         if phantom.is_fail(status_code):
             return action_result.get_status()
 
-        action_result = self._output_for_exit_status(action_result, exit_status, stdout, SSH_PID_TERMINATED_MSG.format(pid=pid))
+        action_result = self._output_for_exit_status(
+            action_result, exit_status, stdout, SSH_PID_TERMINATED_MSG.format(pid=pid)
+        )
 
         return action_result.get_status()
 
@@ -612,7 +690,9 @@ class SshConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR, SSH_NEED_PW_FOR_ROOT_ERR)
         cmd = f"sudo -S pkill -SIGKILL -u {user_name}"
 
-        status_code, stdout, exit_status = self._send_command(cmd, action_result, passwd=passwd, timeout=self._timeout)
+        status_code, stdout, exit_status = self._send_command(
+            cmd, action_result, passwd=passwd, timeout=self._timeout
+        )
 
         if phantom.is_fail(status_code):
             return action_result.get_status()
@@ -645,7 +725,9 @@ class SshConnector(BaseConnector):
 
         # integer validation for 'local_port' action parameter
         if local_port:
-            ret_val, local_port = self._validate_integer(action_result, local_port, SSH_JSON_LOCAL_PORT)
+            ret_val, local_port = self._validate_integer(
+                action_result, local_port, SSH_JSON_LOCAL_PORT
+            )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
 
@@ -656,7 +738,9 @@ class SshConnector(BaseConnector):
 
         # integer validation for 'remote_port' action parameter
         if remote_port:
-            ret_val, remote_port = self._validate_integer(action_result, remote_port, SSH_JSON_REMOTE_PORT)
+            ret_val, remote_port = self._validate_integer(
+                action_result, remote_port, SSH_JSON_REMOTE_PORT
+            )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
 
@@ -664,11 +748,15 @@ class SshConnector(BaseConnector):
 
         # Macs have BSD netstat which doesn't give enough information
         if self.OS_TYPE == OS_MAC:
-            return self._list_connections_mac(param, action_result, passwd, local_addr, local_port, remote_addr, remote_port)
+            return self._list_connections_mac(
+                param, action_result, passwd, local_addr, local_port, remote_addr, remote_port
+            )
 
         cmd = "sudo -S netstat -etnp"
 
-        status_code, stdout, exit_status = self._send_command(cmd, action_result, passwd=passwd, timeout=self._timeout)
+        status_code, stdout, exit_status = self._send_command(
+            cmd, action_result, passwd=passwd, timeout=self._timeout
+        )
 
         if phantom.is_fail(status_code):
             return action_result.get_status()
@@ -677,12 +765,18 @@ class SshConnector(BaseConnector):
         if exit_status:
             action_result.add_data({"output": stdout})
             if not stdout:
-                return action_result.set_status(phantom.APP_ERROR, f"{SSH_NO_SHELL_OUTPUT_MSG_ERR}. {SSH_IS_NETSTAT_INSTALLED_MSG}")
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    f"{SSH_NO_SHELL_OUTPUT_MSG_ERR}. {SSH_IS_NETSTAT_INSTALLED_MSG}",
+                )
             return action_result.set_status(
-                phantom.APP_ERROR, f"{SSH_SHELL_OUTPUT_MSG_ERR.format(stdout=stdout)}. {SSH_IS_NETSTAT_INSTALLED_MSG}"
+                phantom.APP_ERROR,
+                f"{SSH_SHELL_OUTPUT_MSG_ERR.format(stdout=stdout)}. {SSH_IS_NETSTAT_INSTALLED_MSG}",
             )
 
-        action_result = self._parse_connections(action_result, stdout, cmd, local_addr, local_port, remote_addr, remote_port)
+        action_result = self._parse_connections(
+            action_result, stdout, cmd, local_addr, local_port, remote_addr, remote_port
+        )
 
         return action_result.get_status()
 
@@ -748,14 +842,20 @@ class SshConnector(BaseConnector):
 
             action_result.set_status(phantom.APP_SUCCESS, SSH_SUCCESS_CMD_SUCCESS)
         except Exception:
-            action_result.set_status(phantom.APP_ERROR, SSH_UNABLE_TO_PARSE_OUTPUT_OF_CMD.format(cmd))
+            action_result.set_status(
+                phantom.APP_ERROR, SSH_UNABLE_TO_PARSE_OUTPUT_OF_CMD.format(cmd)
+            )
 
         return action_result
 
-    def _list_connections_mac(self, param, action_result, passwd, local_addr, local_port, remote_addr, remote_port):
+    def _list_connections_mac(
+        self, param, action_result, passwd, local_addr, local_port, remote_addr, remote_port
+    ):
         cmd = "sudo -S lsof -nP -i"
 
-        status_code, stdout, exit_status = self._send_command(cmd, action_result, passwd=passwd, timeout=self._timeout)
+        status_code, stdout, exit_status = self._send_command(
+            cmd, action_result, passwd=passwd, timeout=self._timeout
+        )
 
         if phantom.is_fail(status_code):
             return action_result.get_status()
@@ -765,9 +865,13 @@ class SshConnector(BaseConnector):
             action_result.add_data({"output": stdout})
             if not stdout:
                 return action_result.set_status(phantom.APP_ERROR, SSH_NO_SHELL_OUTPUT_MSG_ERR)
-            return action_result.set_status(phantom.APP_ERROR, SSH_SHELL_OUTPUT_MSG_ERR.format(stdout=stdout))
+            return action_result.set_status(
+                phantom.APP_ERROR, SSH_SHELL_OUTPUT_MSG_ERR.format(stdout=stdout)
+            )
 
-        action_result = self._parse_connections_mac(action_result, stdout, cmd, local_addr, local_port, remote_addr, remote_port)
+        action_result = self._parse_connections_mac(
+            action_result, stdout, cmd, local_addr, local_port, remote_addr, remote_port
+        )
 
         return action_result.get_status()
 
@@ -838,7 +942,9 @@ class SshConnector(BaseConnector):
 
             action_result.set_status(phantom.APP_SUCCESS, SSH_SUCCESS_CMD_SUCCESS)
         except Exception:
-            action_result.set_status(phantom.APP_ERROR, SSH_UNABLE_TO_PARSE_OUTPUT_OF_CMD.format(cmd))
+            action_result.set_status(
+                phantom.APP_ERROR, SSH_UNABLE_TO_PARSE_OUTPUT_OF_CMD.format(cmd)
+            )
 
         return action_result
 
@@ -879,7 +985,9 @@ class SshConnector(BaseConnector):
 
         cmd = f"sudo -S iptables -L {chain} --line-numbers -n"
 
-        status_code, stdout, exit_status = self._send_command(cmd, action_result, passwd=passwd, timeout=self._timeout)
+        status_code, stdout, exit_status = self._send_command(
+            cmd, action_result, passwd=passwd, timeout=self._timeout
+        )
 
         if phantom.is_fail(status_code):
             return action_result.get_status()
@@ -889,7 +997,9 @@ class SshConnector(BaseConnector):
             action_result.add_data({"output": stdout})
             if not stdout:
                 return action_result.set_status(phantom.APP_ERROR, SSH_NO_SHELL_OUTPUT_MSG_ERR)
-            return action_result.set_status(phantom.APP_ERROR, SSH_SHELL_OUTPUT_MSG_ERR.format(stdout=stdout))
+            return action_result.set_status(
+                phantom.APP_ERROR, SSH_SHELL_OUTPUT_MSG_ERR.format(stdout=stdout)
+            )
 
         action_result = self._filter_fw_rules(action_result, stdout, cmd, prot, port)
 
@@ -935,7 +1045,9 @@ class SshConnector(BaseConnector):
             action_result.add_data({"rules": ll})
             action_result.set_status(phantom.APP_SUCCESS, SSH_SUCCESS_CMD_SUCCESS)
         except Exception:
-            action_result.set_status(phantom.APP_ERROR, SSH_UNABLE_TO_PARSE_OUTPUT_OF_CMD.format(cmd))
+            action_result.set_status(
+                phantom.APP_ERROR, SSH_UNABLE_TO_PARSE_OUTPUT_OF_CMD.format(cmd)
+            )
 
         return action_result
 
@@ -967,7 +1079,9 @@ class SshConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR, str(exc))
         direction_param = param[SSH_JSON_DIRECTION]
         if not isinstance(direction_param, str):
-            return action_result.set_status(phantom.APP_ERROR, "Invalid value for 'direction'. Accepted values: 'In', 'Out'")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Invalid value for 'direction'. Accepted values: 'In', 'Out'"
+            )
         direction_param = direction_param.strip().lower()
         if direction_param == "in":
             direction = "INPUT"
@@ -996,7 +1110,9 @@ class SshConnector(BaseConnector):
         remote_port = param.get(SSH_JSON_REMOTE_PORT)
 
         # integer validation of 'remote_port' action parameter
-        ret_val, remote_port = self._validate_integer(action_result, remote_port, SSH_JSON_REMOTE_PORT, True)
+        ret_val, remote_port = self._validate_integer(
+            action_result, remote_port, SSH_JSON_REMOTE_PORT, True
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -1012,11 +1128,15 @@ class SshConnector(BaseConnector):
         comment = f"-m comment --comment {quote_iptables_comment(param.get(SSH_JSON_COMMENT))}"
 
         if no_ip and no_port:
-            return action_result.set_status(phantom.APP_ERROR, SSH_REMOTE_IP_OR_PORT_NOT_SPECIFIED_MSG_ERR)
+            return action_result.set_status(
+                phantom.APP_ERROR, SSH_REMOTE_IP_OR_PORT_NOT_SPECIFIED_MSG_ERR
+            )
 
         cmd = f"sudo -S iptables -I {direction} -p {protocol} {remote_ip} {port} -j DROP {comment}"
 
-        status_code, stdout, exit_status = self._send_command(cmd, action_result, passwd=passwd, timeout=self._timeout)
+        status_code, stdout, exit_status = self._send_command(
+            cmd, action_result, passwd=passwd, timeout=self._timeout
+        )
 
         if phantom.is_fail(status_code):
             return action_result.get_status()
@@ -1025,7 +1145,9 @@ class SshConnector(BaseConnector):
             action_result.add_data({"output": stdout})
             if not stdout:
                 return action_result.set_status(phantom.APP_ERROR, SSH_NO_SHELL_OUTPUT_MSG_ERR)
-            return action_result.set_status(phantom.APP_ERROR, SSH_SHELL_OUTPUT_MSG_ERR.format(stdout=stdout))
+            return action_result.set_status(
+                phantom.APP_ERROR, SSH_SHELL_OUTPUT_MSG_ERR.format(stdout=stdout)
+            )
 
         action_result = self._save_iptables(action_result, passwd)
 
@@ -1066,7 +1188,9 @@ class SshConnector(BaseConnector):
 
         cmd = f"sudo -S iptables -D {chain} {number}"
 
-        status_code, stdout, exit_status = self._send_command(cmd, action_result, passwd=passwd, timeout=self._timeout)
+        status_code, stdout, exit_status = self._send_command(
+            cmd, action_result, passwd=passwd, timeout=self._timeout
+        )
 
         if phantom.is_fail(status_code):
             return action_result.get_status()
@@ -1075,7 +1199,9 @@ class SshConnector(BaseConnector):
             action_result.add_data({"output": stdout})
             if not stdout:
                 return action_result.set_status(phantom.APP_ERROR, SSH_NO_SHELL_OUTPUT_MSG_ERR)
-            return action_result.set_status(phantom.APP_ERROR, SSH_SHELL_OUTPUT_MSG_ERR.format(stdout=stdout))
+            return action_result.set_status(
+                phantom.APP_ERROR, SSH_SHELL_OUTPUT_MSG_ERR.format(stdout=stdout)
+            )
 
         action_result = self._save_iptables(action_result, passwd)
 
@@ -1085,12 +1211,19 @@ class SshConnector(BaseConnector):
         """iptables needs to be saved after a command modifies it"""
         cmd = "sudo -S service iptables save"
 
-        status_code, stdout, exit_status = self._send_command(cmd, action_result, passwd=passwd, timeout=self._timeout)
+        status_code, stdout, exit_status = self._send_command(
+            cmd, action_result, passwd=passwd, timeout=self._timeout
+        )
 
         if phantom.is_fail(status_code):
             return action_result
 
-        action_result = self._output_for_exit_status(action_result, exit_status, f"{stdout} Is the iptables service running?", SSH_SHELL_NO_ERR)
+        action_result = self._output_for_exit_status(
+            action_result,
+            exit_status,
+            f"{stdout} Is the iptables service running?",
+            SSH_SHELL_NO_ERR,
+        )
 
         return action_result
 
@@ -1118,7 +1251,9 @@ class SshConnector(BaseConnector):
                 sftp.get(file_path_ascii, vault_path)
             except Exception as e:
                 err = self._get_error_message_from_exception(e)
-                return action_result.set_status(phantom.APP_ERROR, SSH_GET_FILE_MSG_ERR.format(err=err))
+                return action_result.set_status(
+                    phantom.APP_ERROR, SSH_GET_FILE_MSG_ERR.format(err=err)
+                )
 
         vault_ret = Vault.add_attachment(vault_path, self.get_container_id(), file_name=file_name)
         if vault_ret.get("succeeded"):
@@ -1130,7 +1265,10 @@ class SshConnector(BaseConnector):
             }
             action_result.update_summary(summary)
         else:
-            action_result.set_status(phantom.APP_ERROR, f"Failed to add file to vault: {vault_ret.get('message', 'unknown error')}")
+            action_result.set_status(
+                phantom.APP_ERROR,
+                f"Failed to add file to vault: {vault_ret.get('message', 'unknown error')}",
+            )
 
         return action_result.get_status()
 
@@ -1146,14 +1284,20 @@ class SshConnector(BaseConnector):
 
         # fetching phantom vault details
         try:
-            success, message, vault_meta_info = ph_rules.vault_info(vault_id=param[SSH_JSON_VAULT_ID])
+            success, message, vault_meta_info = ph_rules.vault_info(
+                vault_id=param[SSH_JSON_VAULT_ID]
+            )
             vault_meta_info = list(vault_meta_info)
             if not success or not vault_meta_info:
                 error_msg = f" Error Details: {unquote(message)}" if message else ""
-                return action_result.set_status(phantom.APP_ERROR, f"{SSH_UNABLE_TO_RETREIVE_VAULT_ITEM_MSG_ERR}.{error_msg}")
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"{SSH_UNABLE_TO_RETREIVE_VAULT_ITEM_MSG_ERR}.{error_msg}"
+                )
         except Exception as e:
             err = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, f"{SSH_UNABLE_TO_RETREIVE_VAULT_ITEM_MSG_ERR}. {err}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"{SSH_UNABLE_TO_RETREIVE_VAULT_ITEM_MSG_ERR}. {err}"
+            )
 
         # phantom vault file path
         file_path = vault_meta_info[0].get("path")
@@ -1166,7 +1310,11 @@ class SshConnector(BaseConnector):
         if dest_file_name in file_dest:
             return action_result.set_status(phantom.APP_ERROR, SSH_EXCLUDE_FILENAME_MSG_ERR)
 
-        destination_path = "{}{}{}".format(param[SSH_JSON_FILE_DEST], "/" if param[SSH_JSON_FILE_DEST][-1] != "/" else "", dest_file_name)
+        destination_path = "{}{}{}".format(
+            param[SSH_JSON_FILE_DEST],
+            "/" if param[SSH_JSON_FILE_DEST][-1] != "/" else "",
+            dest_file_name,
+        )
 
         sftp = self._ssh_client.open_sftp()
         try:
@@ -1195,7 +1343,15 @@ class SshConnector(BaseConnector):
         else:
             return mb_val
 
-    def _parse_generic(self, data=None, headers=None, newline="\n", best_fit=True, new_header_names=None, action_result=None):
+    def _parse_generic(
+        self,
+        data=None,
+        headers=None,
+        newline="\n",
+        best_fit=True,
+        new_header_names=None,
+        action_result=None,
+    ):
         # header_locator should be a list of the headers returned in the results
         # ie for df -hP, this would be ['Filesystem', 'Size', 'Used', 'Avail', 'Use%', 'Mounted on']
         # if best_fit is True, all rows are expected to have the same number of columns as headers.
@@ -1216,7 +1372,9 @@ class SshConnector(BaseConnector):
             elif len(line.split()) == 0:
                 continue
             elif best_fit and len(line.split()) != len(headers):
-                temp["error_message"] = SSH_PARSE_HEADER_ERR.format(len(headers), headers, len(line), line)
+                temp["error_message"] = SSH_PARSE_HEADER_ERR.format(
+                    len(headers), headers, len(line), line
+                )
                 continue
 
             if best_fit:
@@ -1267,7 +1425,9 @@ class SshConnector(BaseConnector):
 
         cmd = "df -hP"
 
-        status_code, stdout, exit_status = self._send_command(cmd, action_result, passwd=passwd, timeout=self._timeout)
+        status_code, stdout, exit_status = self._send_command(
+            cmd, action_result, passwd=passwd, timeout=self._timeout
+        )
 
         if phantom.is_fail(status_code):
             return action_result.get_status()
@@ -1276,10 +1436,16 @@ class SshConnector(BaseConnector):
             action_result.add_data({"output": stdout})
             if not stdout:
                 return action_result.set_status(phantom.APP_ERROR, SSH_NO_SHELL_OUTPUT_MSG_ERR)
-            return action_result.set_status(phantom.APP_ERROR, SSH_SHELL_OUTPUT_MSG_ERR.format(stdout=stdout))
+            return action_result.set_status(
+                phantom.APP_ERROR, SSH_SHELL_OUTPUT_MSG_ERR.format(stdout=stdout)
+            )
 
         stdout2 = stdout.replace("%", "")  # clean up % from text
-        result = self._parse_generic(data=stdout2, headers=["Filesystem", "Size", "Used", "Avail", "Use%", "Mounted on"], newline="\n")
+        result = self._parse_generic(
+            data=stdout2,
+            headers=["Filesystem", "Size", "Used", "Avail", "Use%", "Mounted on"],
+            newline="\n",
+        )
         action_result.add_data(result)
         action_result.update_summary({"exit_status": exit_status})
 
@@ -1302,7 +1468,9 @@ class SshConnector(BaseConnector):
 
         cmd = "free -m -l"
 
-        status_code, stdout, exit_status = self._send_command(cmd, action_result, passwd=passwd, timeout=self._timeout)
+        status_code, stdout, exit_status = self._send_command(
+            cmd, action_result, passwd=passwd, timeout=self._timeout
+        )
 
         if phantom.is_fail(status_code):
             return action_result.get_status()
@@ -1311,7 +1479,9 @@ class SshConnector(BaseConnector):
             action_result.add_data({"output": stdout})
             if not stdout:
                 return action_result.set_status(phantom.APP_ERROR, SSH_NO_SHELL_OUTPUT_MSG_ERR)
-            return action_result.set_status(phantom.APP_ERROR, SSH_SHELL_OUTPUT_MSG_ERR.format(stdout=stdout))
+            return action_result.set_status(
+                phantom.APP_ERROR, SSH_SHELL_OUTPUT_MSG_ERR.format(stdout=stdout)
+            )
 
         result = self._parse_generic(
             data=stdout,

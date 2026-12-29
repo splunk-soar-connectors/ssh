@@ -91,14 +91,20 @@ SSH_BAD_HOST_KEY_MSG_ERR = "Unable to verify server's host key"
 SSH_FAILED_TO_RESOLVE_MSG_ERR = "Error occurred while resolving '{server}'"
 SSH_DECODE_OUTPUT_MSG_ERR = "Error occurred while decoding the output"
 SSH_UNABLE_TO_READ_SCRIPT_FILE_MSG_ERR = "Error occurred while reading '{script_file}' script file"
-SSH_COMMAND_OR_SCRIPT_FILE_NOT_PROVIDED_MSG_ERR = "Please provide either a 'command' or 'script_file' to be executed on endpoint"
+SSH_COMMAND_OR_SCRIPT_FILE_NOT_PROVIDED_MSG_ERR = (
+    "Please provide either a 'command' or 'script_file' to be executed on endpoint"
+)
 SSH_VERIFY_LAST_REBOOT_TIME_MSG = "Please refer the docs to verify the last reboot time"
 SSH_ENDPOINT_SHUTDOWN_MSG = "Endpoint successfully shutdown"
 SSH_PWD_OR_RSA_KEY_NOT_SPECIFIED_MSG_ERR = "Please specify either a password or RSA key to establish the connection"  # pragma: allowlist secret
-SSH_HOSTNAME_OR_IP_NOT_SPECIFIED_MSG_ERR = "Please specify either a hostname or IP to establish the connection"
+SSH_HOSTNAME_OR_IP_NOT_SPECIFIED_MSG_ERR = (
+    "Please specify either a hostname or IP to establish the connection"
+)
 SSH_REMOTE_IP_OR_PORT_NOT_SPECIFIED_MSG_ERR = "Please specify either a remote ip or port to block"
 SSH_PID_TERMINATED_MSG = "Successfully terminated pid {pid}"
-SSH_FETCHING_PYTHON_VERSION_MSG_ERR = "Error occurred while fetching the Phantom server's Python major version"
+SSH_FETCHING_PYTHON_VERSION_MSG_ERR = (
+    "Error occurred while fetching the Phantom server's Python major version"
+)
 SSH_LOGOFF_USER_MSG = "Successfully logged off user: '{username}'"
 SSH_GET_FILE_MSG_ERR = "Error getting file. {err}"
 SSH_UNABLE_TO_RETREIVE_VAULT_ITEM_MSG_ERR = "Unable to retreive vault item details"
@@ -108,7 +114,9 @@ SSH_FILE_NOT_FOUND_MSG_ERR = "Please verify that the provided file destination e
 SSH_ASSET_TIMEOUT_MSG = "Considering the timeout value from the asset configuration"
 
 # constants relating to 'get_error_message_from_exception'
-SSH_MSG_UNAVAILABLE_ERR = "Error message unavailable. Please check the asset configuration and|or action parameters."
+SSH_MSG_UNAVAILABLE_ERR = (
+    "Error message unavailable. Please check the asset configuration and|or action parameters."
+)
 SSH_CODE_UNAVAILABLE_ERR = "Error code unavailable"
 SSH_UNICODE_DAMMIT_TYPE_MSG_ERR = (
     "Error occurred while connecting to the SSH server. ",
@@ -117,5 +125,7 @@ SSH_UNICODE_DAMMIT_TYPE_MSG_ERR = (
 
 # constants relating to 'validate_integer'
 SSH_VALID_INT_MSG = "Please provide a valid integer value in the '{param}' parameter"
-SSH_NON_NEG_NON_ZERO_INT_MSG = "Please provide a valid non-zero positive integer value in the '{param}' parameter"
+SSH_NON_NEG_NON_ZERO_INT_MSG = (
+    "Please provide a valid non-zero positive integer value in the '{param}' parameter"
+)
 SSH_NON_NEG_INT_MSG = "Please provide a valid non-negative integer value in the '{param}' parameter"
