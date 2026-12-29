@@ -17,7 +17,6 @@ import shlex
 
 import paramiko
 
-
 IPTABLES_PROTOCOLS = frozenset({"all", "tcp", "udp", "udplite", "icmp", "esp", "ah", "sctp"})
 
 

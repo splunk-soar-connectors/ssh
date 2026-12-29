@@ -40,7 +40,6 @@ from phssh_security import (
     validate_iptables_protocol,
 )
 
-
 try:
     from urllib.parse import unquote
 except Exception:
@@ -1367,9 +1366,7 @@ class SshConnector(BaseConnector):
             #
             temp = {}
             #
-            if found_header:
-                continue
-            elif len(line.split()) == 0:
+            if found_header or len(line.split()) == 0:
                 continue
             elif best_fit and len(line.split()) != len(headers):
                 temp["error_message"] = SSH_PARSE_HEADER_ERR.format(
