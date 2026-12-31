@@ -1,7 +1,7 @@
 # SSH
 
 Publisher: Splunk <br>
-Connector Version: 3.2.0 <br>
+Connector Version: 3.2.1 <br>
 Product Vendor: Generic <br>
 Product Name: SSH <br>
 Minimum Product Version: 7.0.0
