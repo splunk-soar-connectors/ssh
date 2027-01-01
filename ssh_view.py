@@ -1,4 +1,4 @@
-# File: ssh_view.py
+# This source file is ssh_view.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #

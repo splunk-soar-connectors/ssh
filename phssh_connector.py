@@ -1,4 +1,4 @@
-# File: phssh_connector.py
+# This source file is phssh_connector.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #
@@ -348,7 +348,6 @@ class SshConnector(BaseConnector):
 
         action_result.add_data(d)
         action_result.update_summary({"exit_status": exit_status})
-        # result.add_data({"exit_status": exit_status})
 
         return action_result
 
@@ -592,8 +591,6 @@ class SshConnector(BaseConnector):
             return action_result.get_status()
         self.debug_print(consts.SSH_CONNECTIVITY_ESTABLISHED)
 
-        # excl_root = param.get(SSH_JSON_EXCL_ROOT, False)
-
         # ps on mac will always show the full username, ps on linux will
         #  only show usernames of <= 8 characters unless otherwise specified
         fuser = "" if self.OS_TYPE == consts.OS_MAC else ":32"
@@ -636,7 +633,6 @@ class SshConnector(BaseConnector):
             action_result.add_data({"processes": ll})
             action_result.update_summary({"total_processes": len(ll)})
 
-            # result.set_status(phantom.APP_SUCCESS, SSH_SUCCESS_CMD_SUCCESS)
             action_result.set_status(phantom.APP_SUCCESS)
         except Exception:
             action_result.set_status(
@@ -809,7 +805,6 @@ class SshConnector(BaseConnector):
             rows = stdout.splitlines()
 
             # if (len(rows) <= 1):
-            #     return None
 
             for row in rows[2:]:  # Don't parse first two lines
                 r = row.split()
